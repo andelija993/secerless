@@ -87,6 +87,7 @@ const CATEGORY_SR: Record<string, string> = {
   dessert: 'Deserti',
   'healthy-dessert': 'Zdravi deserti',
   'ice-cream': 'Sladoled',
+  'what-a-date': 'What a Date',
 };
 
 const pick = (sr: string | null | undefined, en: string) => (sr?.trim() ? sr : en);

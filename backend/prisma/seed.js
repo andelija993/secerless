@@ -63,6 +63,11 @@ async function main() {
     create: { name: 'Healthy Desserts', slug: 'healthy-dessert' },
   });
   await prisma.category.upsert({
+    where: { slug: 'what-a-date' },
+    update: { name: 'What a Date' },
+    create: { name: 'What a Date', slug: 'what-a-date' },
+  });
+  await prisma.category.upsert({
     where: { slug: 'ice-cream' },
     update: { name: 'Ice Cream' },
     create: { name: 'Ice Cream', slug: 'ice-cream' },

@@ -23,6 +23,8 @@ import reels2 from './recipes-reels-2.mjs';
 import archive1 from './recipes-archive-1.mjs';
 import archive2 from './recipes-archive-2.mjs';
 import archive3 from './recipes-archive-3.mjs';
+// December 2026 export
+import december from './recipes-december.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
@@ -43,7 +45,7 @@ const ADMIN_EMAIL = args.admin || process.env.ADMIN_EMAIL || 'admin@secerless.de
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8'));
 // media2.json entries carry their own export `dir`
 const media = { ...readJson('media.json'), ...readJson('media2.json') };
-const recipes = [...posts, ...reels1, ...reels2, ...archive1, ...archive2, ...archive3].filter((r) => !ONLY || ONLY.has(r.ig));
+const recipes = [...posts, ...reels1, ...reels2, ...archive1, ...archive2, ...archive3, ...december].filter((r) => !ONLY || ONLY.has(r.ig));
 
 const split = (pairs) => ({ en: pairs.map((p) => p[0]), sr: pairs.map((p) => p[1]) });
 

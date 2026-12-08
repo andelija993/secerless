@@ -895,5 +895,21 @@
   "videos": [
    "media/reels/202112/17939574751751877.mp4"
   ]
+ },
+ "ig3-1": {
+  "dir": "/tmp/ig_export3",
+  "date": "2026-11-22",
+  "images": [
+   "media/posts/18039578579892871.jpg"
+  ],
+  "videos": []
+ },
+ "ig3-2": {
+  "dir": "/tmp/ig_export3",
+  "date": "2026-11-14",
+  "images": [
+   "media/posts/18123050305946482.jpg"
+  ],
+  "videos": []
  }
 }
