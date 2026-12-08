@@ -11,9 +11,6 @@ export interface AuthUser {
 
 export const login = (email: string, password: string) => request('/auth/login', 'POST', { email, password });
 
-export const register = (email: string, password: string, firstName: string, lastName: string) =>
-  request('/auth/register', 'POST', { email, password, firstName, lastName });
-
 export const logout = () => request('/auth/logout', 'POST');
 
 export async function getMe(): Promise<AuthUser | null> {

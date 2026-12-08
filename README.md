@@ -3,7 +3,7 @@
 https://secerless.netlify.app/
 
 A bilingual (English / Serbian) recipe blog and food-story site with full
-write-ups, a blog, an admin CMS, user accounts, favorites and a contact form.
+write-ups, a blog, an admin CMS, a cash-on-delivery shop, favorites for existing accounts (public sign-up is closed) and a contact form.
 
 ```
 Secerless/
@@ -118,7 +118,7 @@ Migrations, in order:
 ### API (`backend/src/routes.js`, all under `/api`)
 | Endpoint | Access | Notes |
 |---|---|---|
-| `POST /auth/register`, `POST /auth/login`, `POST /auth/logout` | public | Sets or clears an httpOnly `secerless_token` cookie |
+| `POST /auth/login`, `POST /auth/logout` | public | Sets or clears an httpOnly `secerless_token` cookie. Login locks an email for 15 min after 5 failures. `POST /auth/register` is disabled (403) |
 | `GET /auth/me` | public | Returns the current user, or 401 |
 | `PUT /auth/me` | user | Updates first name, last name, avatar |
 | `GET /recipes`, `GET /recipes/:slug` | public | List shows published only, sorted by `position` |
@@ -172,7 +172,7 @@ Every page exists in Serbian (`/…`, the default) and English (`/en/…`).
 5. `/blog/[slug]`: post rendered from Markdown with a lead paragraph.
 6. `/shop` and `/cart` (EN and SR): products load in the browser, so edits show instantly without a rebuild. The cart lives in `localStorage`; checkout is guest-friendly with cash on delivery. Products and orders are managed in the admin dashboard.
 7. `/about`, `/contact`. The contact form posts to the API and shows a toast.
-7. `/login`, `/register`, `/profile`, `/favorites`.
+7. `/login`, `/profile`, `/favorites`.
 8. `/admin`: admin dashboard.
 
 ### Admin dashboard

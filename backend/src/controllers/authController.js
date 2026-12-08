@@ -14,32 +14,49 @@ function setAuthCookie(res, user) {
 // Never send the password hash to the client
 const sanitize = ({ password, ...user }) => user;
 
-export async function register(req, res) {
-  const { email, password, firstName, lastName } = req.body;
-  if (!email || !password) return res.status(400).json({ error: 'Email and password are required' });
-  if (password.length < 6) return res.status(400).json({ error: 'Password must be at least 6 characters' });
+// Sign-up is closed: the shop works for guests, and open registration invites bot accounts
+export function register(req, res) {
+  res.status(403).json({ error: 'Registration is closed' });
+}
 
-  if (await prisma.user.findUnique({ where: { email } })) {
-    return res.status(409).json({ error: 'An account with this email already exists' });
+const MAX_FAILURES = 5;
+const LOCK_MS = 15 * 60 * 1000;
+// In memory: resets on restart, which is fine for slowing down password guessing
+const failures = new Map();
+
+function isLocked(key) {
+  const entry = failures.get(key);
+  if (!entry) return false;
+  if (Date.now() > entry.until) {
+    failures.delete(key);
+    return false;
   }
+  return entry.count >= MAX_FAILURES;
+}
 
-  const user = await prisma.user.create({
-    data: { email, password: await bcrypt.hash(password, 10), firstName, lastName },
-  });
-  setAuthCookie(res, user);
-  res.status(201).json(sanitize(user));
+function recordFailure(key) {
+  if (failures.size > 5000) failures.clear(); // bots can invent endless emails
+  const entry = failures.get(key);
+  const count = (entry && Date.now() <= entry.until ? entry.count : 0) + 1;
+  failures.set(key, { count, until: Date.now() + LOCK_MS });
 }
 
 export async function login(req, res) {
   const { email, password } = req.body;
   if (!email || !password) return res.status(400).json({ error: 'Email and password are required' });
+  if (typeof email !== 'string' || typeof password !== 'string') return res.status(400).json({ error: 'Invalid email or password' });
+
+  const key = email.trim().toLowerCase();
+  if (isLocked(key)) return res.status(429).json({ error: 'Too many failed attempts, please try again in 15 minutes' });
 
   // Same message for unknown email and wrong password
   const user = await prisma.user.findUnique({ where: { email } });
   if (!user || !(await bcrypt.compare(password, user.password))) {
+    recordFailure(key);
     return res.status(401).json({ error: 'Invalid email or password' });
   }
 
+  failures.delete(key);
   setAuthCookie(res, user);
   res.json(sanitize(user));
 }

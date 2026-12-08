@@ -100,24 +100,12 @@ export const ui = {
     'blog.title': 'Blog',
 
     'login.title': 'Log In',
-    'login.noAccount': "Don't have an account?",
-    'login.signup': 'Sign up',
     'login.email': 'Email',
     'login.password': 'Password',
     'login.submit': 'Log In',
     'login.submitting': 'Logging in...',
     'login.genericError': 'Something went wrong. Please try again.',
 
-    'register.title': 'Create Account',
-    'register.haveAccount': 'Already have an account?',
-    'register.login': 'Log in',
-    'register.name': 'Name',
-    'register.surname': 'Surname',
-    'register.email': 'Email',
-    'register.password': 'Password',
-    'register.submit': 'Sign Up',
-    'register.submitting': 'Creating account...',
-    'register.genericError': 'Something went wrong. Please try again.',
 
     'favorites.title': 'My Favorites',
 
@@ -131,7 +119,6 @@ export const ui = {
 
     // Profile menu (avatar dropdown)
     'profile.login': 'Log In',
-    'profile.signup': 'Sign Up',
     'profile.myProfile': 'My Profile',
     'profile.favorites': 'Favorites',
     'profile.admin': 'Admin Dashboard',
@@ -240,24 +227,12 @@ export const ui = {
     'blog.title': 'Blog',
 
     'login.title': 'Prijava',
-    'login.noAccount': 'Nemate nalog?',
-    'login.signup': 'Registrujte se',
     'login.email': 'Email',
     'login.password': 'Lozinka',
     'login.submit': 'Prijavi se',
     'login.submitting': 'Prijavljivanje...',
     'login.genericError': 'Nešto nije u redu. Pokušajte ponovo.',
 
-    'register.title': 'Napravi nalog',
-    'register.haveAccount': 'Već imate nalog?',
-    'register.login': 'Prijavite se',
-    'register.name': 'Ime',
-    'register.surname': 'Prezime',
-    'register.email': 'Email',
-    'register.password': 'Lozinka',
-    'register.submit': 'Registruj se',
-    'register.submitting': 'Kreiranje naloga...',
-    'register.genericError': 'Nešto nije u redu. Pokušajte ponovo.',
 
     'favorites.title': 'Moji omiljeni recepti',
 
@@ -271,7 +246,6 @@ export const ui = {
 
     // Profile menu (avatar dropdown)
     'profile.login': 'Prijava',
-    'profile.signup': 'Registracija',
     'profile.myProfile': 'Moj profil',
     'profile.favorites': 'Omiljeno',
     'profile.admin': 'Admin panel',

@@ -64,7 +64,6 @@ export default function ProfileMenu({ lang }: { lang: Lang }) {
         ) : (
           <div className="flex flex-col gap-1 p-1">
             <a href={translatePath('/login')} className="btn btn-primary btn-sm w-full">{t('profile.login')}</a>
-            <a href={translatePath('/register')} className="btn btn-ghost btn-sm w-full">{t('profile.signup')}</a>
           </div>
         )}
       </div>

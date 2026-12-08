@@ -2,14 +2,12 @@ import { useState, useEffect } from 'react';
 import { getFavoriteIds, addFavorite, removeFavorite } from '../lib/favorites';
 import { showToast } from '../lib/toast';
 import HeartIcon from './HeartIcon';
-import { useTranslatedPath, type Lang } from '../i18n/utils';
 
 interface Props {
   recipeId: string;
-  lang?: string;
 }
 
-export default function FavoriteButton({ recipeId, lang = 'sr' }: Props) {
+export default function FavoriteButton({ recipeId }: Props) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [favorited, setFavorited] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,11 +22,6 @@ export default function FavoriteButton({ recipeId, lang = 'sr' }: Props) {
   async function toggle(e: React.MouseEvent) {
     e.preventDefault(); // the button sits inside a recipe card link
     e.stopPropagation();
-    if (!loggedIn) {
-      window.location.href = useTranslatedPath(lang as Lang)('/login');
-      return;
-    }
-
     setLoading(true);
     const { ok } = await (favorited ? removeFavorite(recipeId) : addFavorite(recipeId));
     setLoading(false);
@@ -37,6 +30,8 @@ export default function FavoriteButton({ recipeId, lang = 'sr' }: Props) {
       showToast(favorited ? 'Removed from favorites' : 'Saved to favorites');
     }
   }
+
+  if (!loggedIn) return null; // sign-up is closed, so only existing accounts can save favorites
 
   const label = favorited ? 'Remove from favorites' : 'Save to favorites';
   return (
