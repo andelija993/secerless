@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import NavBar from '../components/NavBar.astro';
 import Footer from '../components/Footer.astro';
+import WadPopup from '../components/WadPopup.astro';
 import { getLangFromUrl } from '../i18n/utils';
 
 interface Props {
@@ -39,6 +40,7 @@ const lang = getLangFromUrl(Astro.url);
     <NavBar />
     <main class="flex-1">
       <slot />
+      <WadPopup lang={lang} />
     </main>
     <Footer />
 

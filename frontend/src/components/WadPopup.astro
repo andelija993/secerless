@@ -1,0 +1,55 @@
+---
+import { useTranslations, useTranslatedPath, type Lang } from '../i18n/utils';
+import { optimizeImage } from '../lib/image';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
+const PHOTO = 'https://res.cloudinary.com/j16znrw0/image/upload/v1796747332/secerless/shop/wad-flavors.jpg';
+const skip = ['/shop', '/what-a-date', '/cart', '/admin', '/login'].map((p) => translatePath(p));
+---
+
+<dialog
+  id="wad-popup"
+  class="modal modal-bottom sm:modal-middle"
+  aria-labelledby="wad-popup-title"
+  data-skip={skip.join(',')}
+>
+  <div class="modal-box relative max-h-[92dvh] overflow-y-auto p-0 sm:max-w-md">
+    <form method="dialog">
+      <button class="btn btn-circle btn-sm absolute right-3 top-3 z-10 bg-base-100/90 border-0" aria-label={t('popup.close')}>✕</button>
+    </form>
+    <img src={optimizeImage(PHOTO, 700)} alt="" class="h-44 w-full object-cover sm:h-52" loading="lazy" />
+    <div class="p-6 text-center">
+      <p class="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{t('popup.kicker')}</p>
+      <h2 id="wad-popup-title" class="mt-2 font-display text-3xl font-semibold">What a Date!</h2>
+      <p class="mt-3 opacity-75">{t('popup.text')}</p>
+      <div class="mt-6 flex flex-col gap-2">
+        <a href={translatePath('/shop')} class="btn btn-primary">{t('popup.cta')}</a>
+        <a href={translatePath('/what-a-date')} class="btn btn-ghost btn-sm">{t('popup.more')}</a>
+      </div>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button aria-label={t('popup.close')}>close</button></form>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('wad-popup') as HTMLDialogElement | null;
+  const KEY = 'secerless:wad-popup';
+  const HIDE_MS = 3 * 24 * 60 * 60 * 1000;
+
+  if (dialog) {
+    const skip = (dialog.dataset.skip ?? '').split(',');
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    const last = Number(localStorage.getItem(KEY) ?? 0);
+    const blocked = skip.some((p) => path === p || path.startsWith(`${p}/`));
+
+    if (!blocked && Date.now() - last > HIDE_MS) {
+      setTimeout(() => {
+        if (!document.querySelector('dialog[open]')) dialog.showModal();
+      }, 6000);
+    }
+    dialog.addEventListener('close', () => localStorage.setItem(KEY, String(Date.now())));
+  }
+</script>
