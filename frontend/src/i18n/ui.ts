@@ -5,7 +5,7 @@ export const languages = {
   sr: 'Srpski',
 };
 
-export const defaultLang = 'en';
+export const defaultLang = 'sr';
 
 export const ui = {
   en: {
@@ -14,6 +14,37 @@ export const ui = {
     'nav.blog': 'Blog',
     'nav.about': 'About Me',
     'nav.contact': 'Contact',
+    'nav.shop': 'Shop',
+    'nav.cart': 'Cart',
+
+    'shop.title': 'Shop — Šećerless',
+    'shop.heading': 'The Shop',
+    'shop.subtitle': 'Handmade What a Date boxes with stuffed dates — order here and pay when it arrives.',
+    'shop.add': 'Add to cart',
+    'shop.added': 'Added to cart',
+    'shop.soldOut': 'Sold out',
+    'shop.empty': 'Nothing in the shop right now — check back soon!',
+
+    'cart.title': 'Your cart — Šećerless',
+    'cart.heading': 'Your cart',
+    'cart.empty': 'Your cart is empty.',
+    'cart.browse': 'Browse the shop',
+    'cart.remove': 'Remove',
+    'cart.total': 'Total',
+    'cart.payment': 'Payment: cash on delivery.',
+    'cart.delivery': 'Delivery details',
+    'cart.name': 'Full name',
+    'cart.email': 'Email',
+    'cart.phone': 'Phone',
+    'cart.address': 'Street and number',
+    'cart.city': 'City',
+    'cart.postalCode': 'Postal code',
+    'cart.note': 'Note (optional)',
+    'cart.place': 'Place order',
+    'cart.failed': 'Could not place the order. Please try again.',
+    'cart.unavailable': 'Some items are no longer available and were removed from your cart.',
+    'cart.thanksTitle': 'Thank you for your order!',
+    'cart.thanksText': "Your order number is #{number}. I'll contact you soon to confirm delivery. You pay in cash when it arrives.",
 
     'home.title': 'Šećerless — Recipes worth sharing. 🍲',
     'home.subtitle':
@@ -123,6 +154,37 @@ export const ui = {
     'nav.blog': 'Blog',
     'nav.about': 'O meni',
     'nav.contact': 'Kontakt',
+    'nav.shop': 'Prodavnica',
+    'nav.cart': 'Korpa',
+
+    'shop.title': 'Prodavnica — Šećerless',
+    'shop.heading': 'Prodavnica',
+    'shop.subtitle': 'Ručno pravljene What a Date kutije sa punjenim urmama — poručite ovde, plaćate pouzećem.',
+    'shop.add': 'Dodaj u korpu',
+    'shop.added': 'Dodato u korpu',
+    'shop.soldOut': 'Rasprodato',
+    'shop.empty': 'Trenutno nema proizvoda u prodavnici — svratite uskoro!',
+
+    'cart.title': 'Vaša korpa — Šećerless',
+    'cart.heading': 'Vaša korpa',
+    'cart.empty': 'Vaša korpa je prazna.',
+    'cart.browse': 'Pogledaj prodavnicu',
+    'cart.remove': 'Ukloni',
+    'cart.total': 'Ukupno',
+    'cart.payment': 'Plaćanje: pouzećem.',
+    'cart.delivery': 'Podaci za dostavu',
+    'cart.name': 'Ime i prezime',
+    'cart.email': 'Email',
+    'cart.phone': 'Telefon',
+    'cart.address': 'Ulica i broj',
+    'cart.city': 'Grad',
+    'cart.postalCode': 'Poštanski broj',
+    'cart.note': 'Napomena (opciono)',
+    'cart.place': 'Pošalji porudžbinu',
+    'cart.failed': 'Porudžbina nije poslata. Pokušajte ponovo.',
+    'cart.unavailable': 'Neki proizvodi više nisu dostupni i uklonjeni su iz korpe.',
+    'cart.thanksTitle': 'Hvala na porudžbini!',
+    'cart.thanksText': 'Broj vaše porudžbine je #{number}. Uskoro ću vas kontaktirati radi potvrde dostave. Plaćate gotovinom prilikom preuzimanja.',
 
     'home.title': 'Šećerless — Recepti vredni deljenja. 🍲',
     'home.subtitle':

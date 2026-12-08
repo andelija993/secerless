@@ -113,6 +113,7 @@ Migrations, in order:
 4. `add_recipe_translations_video`
 5. `add_image_framing`
 6. `recipe_position_featured`
+7. `add_shop`
 
 ### API (`backend/src/routes.js`, all under `/api`)
 | Endpoint | Access | Notes |
@@ -125,6 +126,10 @@ Migrations, in order:
 | `GET /blog`, `GET /blog/:slug` | public | List shows published only, newest first |
 | `POST /blog`, `PUT /blog/:id`, `DELETE /blog/:id` | admin | EN and SR fields |
 | `GET /categories` | public | |
+| `GET /products` | public | Published products for the shop |
+| `POST /orders` | public | Cash-on-delivery order; prices are recomputed server-side and the order is emailed to `CONTACT_TO` |
+| `GET/POST/PUT/DELETE /admin/products` | admin | Manage shop products |
+| `GET/PUT/DELETE /admin/orders` | admin | List orders, change status, delete |
 | `POST /contact` | public | Saves the message and emails it to `CONTACT_TO` |
 | `GET /favorites`, `POST /favorites`, `DELETE /favorites` | user | |
 | `GET /admin/recipes`, `GET /admin/posts` | admin | Includes drafts |
@@ -152,7 +157,7 @@ Migrations, in order:
 ## What's built: frontend
 
 ### Pages
-Every page exists in English (`/…`) and Serbian (`/sr/…`).
+Every page exists in Serbian (`/…`, the default) and English (`/en/…`).
 
 1. `/`: home page.
    - Hero.
@@ -165,7 +170,8 @@ Every page exists in English (`/…`) and Serbian (`/sr/…`).
    - Video player and a favorite button.
 4. `/blog`: featured latest post plus a list.
 5. `/blog/[slug]`: post rendered from Markdown with a lead paragraph.
-6. `/about`, `/contact`. The contact form posts to the API and shows a toast.
+6. `/shop` and `/cart` (EN and SR): products load in the browser, so edits show instantly without a rebuild. The cart lives in `localStorage`; checkout is guest-friendly with cash on delivery. Products and orders are managed in the admin dashboard.
+7. `/about`, `/contact`. The contact form posts to the API and shows a toast.
 7. `/login`, `/register`, `/profile`, `/favorites`.
 8. `/admin`: admin dashboard.
 

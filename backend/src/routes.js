@@ -5,6 +5,8 @@ import * as recipes from './controllers/recipeController.js';
 import * as blog from './controllers/blogController.js';
 import * as admin from './controllers/adminController.js';
 import * as favorites from './controllers/favoriteController.js';
+import * as products from './controllers/productController.js';
+import * as orders from './controllers/orderController.js';
 import { getAllCategories } from './controllers/categoryController.js';
 import { submitContactMessage } from './controllers/contactController.js';
 import { upload, uploadImage } from './controllers/uploadController.js';
@@ -32,6 +34,9 @@ router.delete('/blog/:id', requireAdmin, blog.deletePost);
 router.get('/categories', getAllCategories);
 router.post('/contact', submitContactMessage);
 
+router.get('/products', products.getProducts);
+router.post('/orders', orders.createOrder);
+
 router.get('/favorites', requireAuth, favorites.getMyFavorites);
 router.post('/favorites', requireAuth, favorites.addFavorite);
 router.delete('/favorites', requireAuth, favorites.removeFavorite);
@@ -41,6 +46,14 @@ router.get('/admin/posts', requireAdmin, admin.getPosts);
 router.post('/admin/recipes/bulk', requireAdmin, admin.bulkRecipes);
 router.post('/admin/posts/bulk', requireAdmin, admin.bulkPosts);
 router.put('/admin/recipes/order', requireAdmin, admin.reorderRecipes);
+
+router.get('/admin/products', requireAdmin, products.getAdminProducts);
+router.post('/admin/products', requireAdmin, products.createProduct);
+router.put('/admin/products/:id', requireAdmin, products.updateProduct);
+router.delete('/admin/products/:id', requireAdmin, products.deleteProduct);
+router.get('/admin/orders', requireAdmin, orders.getOrders);
+router.put('/admin/orders/:id', requireAdmin, orders.updateOrderStatus);
+router.delete('/admin/orders/:id', requireAdmin, orders.deleteOrder);
 
 router.post('/upload', requireAdmin, upload.single('image'), uploadImage);
 

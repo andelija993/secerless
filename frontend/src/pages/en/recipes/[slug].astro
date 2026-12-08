@@ -6,9 +6,9 @@ export async function getStaticPaths() {
   const recipes = await getRecipes();
   return recipes.map((r) => ({ params: { slug: r.slug } }));
 }
-const recipe = await getRecipeBySlug(Astro.params.slug!, 'sr');
-if (!recipe) return Astro.redirect('/sr/recipes');
+const recipe = await getRecipeBySlug(Astro.params.slug!);
+if (!recipe) return Astro.redirect('/en/recipes');
 ---
 <Layout title={`${recipe.title} — Šećerless`}>
-  <RecipeDetailView recipe={recipe} lang="sr" />
+  <RecipeDetailView recipe={recipe} lang="en" />
 </Layout>

@@ -14,11 +14,9 @@ const post = await getPostBySlug(slug!);
 if (!post) {
   return Astro.redirect('/404');
 }
-
-const title = post.titleSr?.trim() || post.title;
 ---
 
-<Layout title={`${title} — Šećerless`}>
-  <BlogPostView post={post} lang="sr" />
+<Layout title={`${post.title} — Šećerless`}>
+  <BlogPostView post={post} lang="en" />
 </Layout>
 

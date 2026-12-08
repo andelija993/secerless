@@ -7,13 +7,25 @@ import AdminTable, { type AdminRow } from './AdminTable';
 import { coverPos, posStyle } from '../lib/image';
 import RecipeForm from './RecipeForm';
 import BlogForm from './BlogForm';
+import { useTranslatedPath, type Lang } from '../i18n/utils';
+import ProductForm from './ProductForm';
+import AdminProducts from './AdminProducts';
+import AdminOrders from './AdminOrders';
 
-type Kind = 'recipes' | 'blog';
+type Kind = 'recipes' | 'blog' | 'products' | 'orders';
 
 const KINDS = {
   recipes: { one: 'recipe', many: 'recipes', create: api.adminCreateRecipe, update: api.adminUpdateRecipe, remove: api.adminDeleteRecipe, bulk: api.adminBulkRecipes },
   blog: { one: 'post', many: 'posts', create: api.adminCreatePost, update: api.adminUpdatePost, remove: api.adminDeletePost, bulk: api.adminBulkPosts },
 };
+
+// Products reuse the generic save/delete handlers; orders are only status-updated or deleted
+const SHOP = {
+  products: { one: 'product', create: api.adminCreateProduct, update: api.adminUpdateProduct, remove: api.adminDeleteProduct },
+  orders: { one: 'order', remove: api.adminDeleteOrder },
+};
+
+const TAB_LABEL: Record<Kind, string> = { recipes: '🍴 Recipes', blog: '📝 Blog Posts', products: '🌴 Products', orders: '📦 Orders' };
 
 const BULK_VERB: Record<api.BulkAction, string> = {
   delete: 'deleted',
@@ -26,7 +38,7 @@ const BULK_VERB: Record<api.BulkAction, string> = {
 export default function AdminDashboard({ lang }: { lang: string }) {
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined); // undefined = checking
   const [tab, setTab] = useState<Kind>('recipes');
-  const [items, setItems] = useState<Record<Kind, any[]>>({ recipes: [], blog: [] });
+  const [items, setItems] = useState<Record<Kind, any[]>>({ recipes: [], blog: [], products: [], orders: [] });
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   // What the modal is editing (item null = creating new); null = modal closed
@@ -37,8 +49,10 @@ export default function AdminDashboard({ lang }: { lang: string }) {
     getMe().then(async (u) => {
       setUser(u);
       if (u?.role !== 'ADMIN') return;
-      const [recipes, blog, cats] = await Promise.all([api.adminGetAllRecipes(), api.adminGetAllPosts(), api.adminGetCategories()]);
-      setItems({ recipes, blog });
+      const [recipes, blog, products, orders, cats] = await Promise.all([
+        api.adminGetAllRecipes(), api.adminGetAllPosts(), api.adminGetProducts(), api.adminGetOrders(), api.adminGetCategories(),
+      ]);
+      setItems({ recipes, blog, products, orders });
       setCategories(cats);
       setLoading(false);
     });
@@ -55,19 +69,20 @@ export default function AdminDashboard({ lang }: { lang: string }) {
   async function handleSave(data: object) {
     if (!editing) return { ok: false };
     const { kind, item } = editing;
-    const { ok, data: saved } = item ? await KINDS[kind].update(item.id, data) : await KINDS[kind].create(data);
+    const entity = kind === 'products' ? SHOP.products : KINDS[kind as 'recipes' | 'blog'];
+    const { ok, data: saved } = item ? await entity.update(item.id, data) : await entity.create(data);
     if (!ok) {
-      showToast(saved?.error || `Failed to save ${KINDS[kind].one}`, 'error');
+      showToast(saved?.error || `Failed to save ${entity.one}`, 'error');
       return { ok, error: saved?.error };
     }
     updateList(kind, (list) => (item ? list.map((x) => (x.id === saved.id ? saved : x)) : [saved, ...list]));
     setEditing(null);
-    showToast(`${item ? 'Saved' : 'Created'} ${KINDS[kind].one}`);
+    showToast(`${item ? 'Saved' : 'Created'} ${entity.one}`);
     return { ok };
   }
 
   async function handleDelete(kind: Kind, id: string, title: string) {
-    const { one, remove } = KINDS[kind];
+    const { one, remove } = kind === 'recipes' || kind === 'blog' ? KINDS[kind] : SHOP[kind];
     if (!(await confirmDialog(`"${title}" will be permanently deleted.`, { title: `Delete ${one}?` }))) return;
     const { ok, data } = await remove(id);
     if (!ok) return showToast(data?.error || `Failed to delete ${one}`, 'error');
@@ -75,7 +90,14 @@ export default function AdminDashboard({ lang }: { lang: string }) {
     showToast(`Deleted ${one}`);
   }
 
-  async function handleBulk(kind: Kind, ids: string[], action: api.BulkAction) {
+  async function handleOrderStatus(id: string, status: string) {
+    const { ok, data } = await api.adminUpdateOrder(id, status);
+    if (!ok) return showToast(data?.error || 'Failed to update the order', 'error');
+    updateList('orders', (list) => list.map((o) => (o.id === id ? data : o)));
+    showToast('Order updated');
+  }
+
+  async function handleBulk(kind: 'recipes' | 'blog', ids: string[], action: api.BulkAction) {
     const what = ids.length === 1 ? KINDS[kind].one : KINDS[kind].many;
     if (action === 'delete' && !(await confirmDialog(`This cannot be undone.`, { title: `Delete ${ids.length} ${what}?` }))) {
       return false;
@@ -129,7 +151,7 @@ export default function AdminDashboard({ lang }: { lang: string }) {
         <span className="text-5xl">🔒</span>
         <h2 className="text-2xl font-bold">Admin access required</h2>
         <p className="opacity-60">Log in with an admin account to reach this page.</p>
-        <a href={lang === 'sr' ? '/sr/login' : '/login'} className="btn btn-primary mt-2">Log In</a>
+        <a href={useTranslatedPath(lang as Lang)('/login')} className="btn btn-primary mt-2">Log In</a>
       </div>
     );
   }
@@ -166,15 +188,17 @@ export default function AdminDashboard({ lang }: { lang: string }) {
           <h1 className="text-3xl font-bold">Admin Dashboard</h1>
           <p className="opacity-60 text-sm mt-1">Logged in as <strong>{user.firstName || user.email}</strong></p>
         </div>
-        <button className="btn btn-primary" onClick={() => setEditing({ kind: tab, item: null })}>
-          + New {tab === 'recipes' ? 'Recipe' : 'Post'}
-        </button>
+        {tab !== 'orders' && (
+          <button className="btn btn-primary" onClick={() => setEditing({ kind: tab, item: null })}>
+            + New {tab === 'recipes' ? 'Recipe' : tab === 'blog' ? 'Post' : 'Product'}
+          </button>
+        )}
       </div>
 
       <div role="tablist" className="tabs tabs-box mb-6 w-fit">
-        {(['recipes', 'blog'] as const).map((kind) => (
+        {(['recipes', 'blog', 'products', 'orders'] as const).map((kind) => (
           <button key={kind} role="tab" className={`tab ${tab === kind ? 'tab-active' : ''}`} onClick={() => setTab(kind)}>
-            {kind === 'recipes' ? '🍴 Recipes' : '📝 Blog Posts'} <span className="badge badge-sm ml-1">{items[kind].length}</span>
+            {TAB_LABEL[kind]} <span className="badge badge-sm ml-1">{items[kind].length}</span>
           </button>
         ))}
       </div>
@@ -195,6 +219,14 @@ export default function AdminDashboard({ lang }: { lang: string }) {
           onToggleFeatured={handleToggleFeatured}
           onReorder={handleReorder}
         />
+      ) : tab === 'products' ? (
+        <AdminProducts
+          products={items.products}
+          onEdit={(item) => setEditing({ kind: 'products', item })}
+          onDelete={(p) => handleDelete('products', p.id, p.name)}
+        />
+      ) : tab === 'orders' ? (
+        <AdminOrders orders={items.orders} onStatus={handleOrderStatus} onDelete={(o) => handleDelete('orders', o.id, `Order #${o.number}`)} />
       ) : (
         <AdminTable
           key="posts"
@@ -214,6 +246,8 @@ export default function AdminDashboard({ lang }: { lang: string }) {
             </form>
             {editing.kind === 'recipes' ? (
               <RecipeForm initial={editing.item} categories={categories} onSave={handleSave} onCancel={() => setEditing(null)} />
+            ) : editing.kind === 'products' ? (
+              <ProductForm initial={editing.item} onSave={handleSave} onCancel={() => setEditing(null)} />
             ) : (
               <BlogForm initial={editing.item} onSave={handleSave} onCancel={() => setEditing(null)} />
             )}

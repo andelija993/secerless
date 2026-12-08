@@ -2,13 +2,14 @@ import { useState, useEffect } from 'react';
 import { getFavoriteIds, addFavorite, removeFavorite } from '../lib/favorites';
 import { showToast } from '../lib/toast';
 import HeartIcon from './HeartIcon';
+import { useTranslatedPath, type Lang } from '../i18n/utils';
 
 interface Props {
   recipeId: string;
   lang?: string;
 }
 
-export default function FavoriteButton({ recipeId, lang = 'en' }: Props) {
+export default function FavoriteButton({ recipeId, lang = 'sr' }: Props) {
   const [loggedIn, setLoggedIn] = useState(false);
   const [favorited, setFavorited] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -24,7 +25,7 @@ export default function FavoriteButton({ recipeId, lang = 'en' }: Props) {
     e.preventDefault(); // the button sits inside a recipe card link
     e.stopPropagation();
     if (!loggedIn) {
-      window.location.href = lang === 'sr' ? '/sr/login' : '/login';
+      window.location.href = useTranslatedPath(lang as Lang)('/login');
       return;
     }
 

@@ -24,8 +24,9 @@ app.use(authenticate);
 
 // Successful content writes clear the read cache so edits show up immediately,
 // and (when configured) schedule a rebuild of the static site
-const CONTENT_WRITE = /^\/api\/(recipes|blog|categories|admin|auth)\b/;
-const SITE_CONTENT = /^\/api\/(recipes|blog|categories|admin)\b/;
+const CONTENT_WRITE = /^\/api\/(recipes|blog|categories|admin|auth|orders)\b/;
+// Shop data is loaded in the browser, so product/order edits don't need a site rebuild
+const SITE_CONTENT = /^\/api\/(recipes|blog|categories|admin\/(recipes|posts))\b/;
 app.use((req, res, next) => {
   if (req.method !== 'GET' && CONTENT_WRITE.test(req.path)) {
     res.on('finish', () => {

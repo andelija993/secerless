@@ -24,3 +24,12 @@ export const adminBulkRecipes = (ids: string[], action: BulkAction) => request('
 export const adminBulkPosts = (ids: string[], action: BulkAction) => request('/admin/posts/bulk', 'POST', { ids, action });
 export const adminReorderRecipes = (ids: string[]) => request('/admin/recipes/order', 'PUT', { ids });
 
+
+export const adminGetProducts = () => list('/admin/products');
+export const adminCreateProduct = (body: object) => request('/admin/products', 'POST', body);
+export const adminUpdateProduct = (id: string, body: object) => request(`/admin/products/${id}`, 'PUT', body);
+export const adminDeleteProduct = (id: string) => request(`/admin/products/${id}`, 'DELETE');
+
+export const adminGetOrders = () => list('/admin/orders');
+export const adminUpdateOrder = (id: string, status: string) => request(`/admin/orders/${id}`, 'PUT', { status });
+export const adminDeleteOrder = (id: string) => request(`/admin/orders/${id}`, 'DELETE');

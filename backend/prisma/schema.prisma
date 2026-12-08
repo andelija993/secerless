@@ -47,14 +47,14 @@ model Recipe {
   imageUrl      String?
   imagePosX     Int      @default(50) // cover framing: horizontal focus 0–100 %
   imagePosY     Int      @default(50) // cover framing: vertical focus 0–100 %
-  imageZoom     Float    @default(1)  // cover framing: 1 = fit, up to 3
+  imageZoom     Float    @default(1) // cover framing: 1 = fit, up to 3
   videoUrl      String? // optional recipe video (e.g. imported Instagram reel)
   instagramId   String?  @unique // source post/reel — makes the Instagram import re-runnable
-  position      Int      @default(0)     // manual order set in the admin (lower = first)
+  position      Int      @default(0) // manual order set in the admin (lower = first)
   featured      Boolean  @default(false) // shown in the homepage slider
-  published   Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  published     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 
   ingredients Ingredient[]
   steps       Step[]
@@ -91,18 +91,18 @@ model Ingredient {
   id       String  @id @default(cuid())
   text     String
   textSr   String?
-  order    Int    @default(0)
+  order    Int     @default(0)
   recipeId String
-  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 }
 
 model Step {
   id       String  @id @default(cuid())
   text     String
   textSr   String?
-  order    Int    @default(0)
+  order    Int     @default(0)
   recipeId String
-  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 }
 
 model BlogPost {
@@ -151,4 +151,64 @@ model Comment {
 
   postId String?
   post   BlogPost? @relation(fields: [postId], references: [id], onDelete: Cascade)
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+// A box (or other item) sold in the shop. Prices are whole RSD.
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  nameSr        String?
+  description   String?
+  descriptionSr String?
+  imageUrl      String?
+  imagePosY     Int      @default(50)
+  price         Int
+  inStock       Boolean  @default(true)
+  position      Int      @default(0)
+  published     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  orderItems OrderItem[]
+}
+
+// Cash-on-delivery order placed from the public checkout (guests allowed)
+model Order {
+  id         String      @id @default(cuid())
+  number     Int         @default(autoincrement())
+  status     OrderStatus @default(NEW)
+  name       String
+  email      String
+  phone      String
+  address    String
+  city       String
+  postalCode String
+  note       String?
+  total      Int
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  items OrderItem[]
+
+  @@index([createdAt])
+}
+
+// Name and price are copied at order time so later product edits don't rewrite history
+model OrderItem {
+  id        String   @id @default(cuid())
+  name      String
+  price     Int
+  quantity  Int
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
 }

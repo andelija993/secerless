@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { getFavorites, removeFavorite } from '../lib/favorites';
 import { coverPos, posStyle, optimizeImage } from '../lib/image';
 import HeartIcon from './HeartIcon';
+import { useTranslatedPath, type Lang } from '../i18n/utils';
 
 export default function FavoritesGrid({ lang }: { lang: string }) {
   const [recipes, setRecipes] = useState<any[] | null | undefined>(undefined);
   const sr = lang === 'sr';
-  const recipeBase = sr ? '/sr/recipes' : '/recipes';
+  const translatePath = useTranslatedPath(lang as Lang);
+  const recipeBase = translatePath('/recipes');
 
   useEffect(() => {
     getFavorites().then(setRecipes);
@@ -33,7 +35,7 @@ export default function FavoritesGrid({ lang }: { lang: string }) {
         {guest ? (
           <>
             <p className="text-xl opacity-70">{sr ? 'Prijavite se da vidite sačuvane recepte' : 'Log in to see your saved recipes'}</p>
-            <a href={sr ? '/sr/login' : '/login'} className="btn btn-primary">{sr ? 'Prijava' : 'Log In'}</a>
+            <a href={translatePath('/login')} className="btn btn-primary">{sr ? 'Prijava' : 'Log In'}</a>
           </>
         ) : (
           <>

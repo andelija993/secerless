@@ -28,7 +28,7 @@ Key facts that shape every change:
 
 1. **The frontend is fully static** (no SSR adapter in `astro.config.mjs`). Public pages fetch the API **at build time**, so new or edited content only appears after `npm run build`. Anything per-user (auth, favorites, profile, admin, contact form) runs in the browser.
 2. **Auth is a cookie**, not a header: an httpOnly `secerless_token` JWT (`sameSite: lax`, `secure` in production). CORS allows exactly `FRONTEND_URL` with `credentials: true`; the frontend sends `credentials: 'include'` on every call.
-3. **Every page exists in two languages**: `/…` (EN, default) and `/sr/…` (SR).
+3. **Every page exists in two languages**: `/…` (SR, default) and `/en/…` (EN).
 4. **Content is translated per field**, not per row: `title`/`titleSr`, `description`/`descriptionSr`, `content`/`contentSr`, `text`/`textSr`. Serbian falls back to English when empty.
 
 ---
@@ -47,7 +47,7 @@ Key facts that shape every change:
 | `backend/prisma/migrations/` | Applied migrations. **Never edit existing ones** |
 | `backend/prisma/seed.js` | Admin user (from `ADMIN_EMAIL`/`ADMIN_PASSWORD`), categories, sample content. Idempotent upserts |
 | `backend/scripts/` | One-off data scripts (Instagram import, healthy-desserts categorisation) |
-| `frontend/src/pages/` | Thin route files; `pages/sr/` mirrors every EN page |
+| `frontend/src/pages/` | Thin route files; `pages/en/` mirrors every default (SR) page |
 | `frontend/src/components/` | `*View.astro` = page bodies shared by EN/SR; `*.tsx` = React islands |
 | `frontend/src/layouts/Layout.astro` | HTML shell, theme bootstrapping, scroll reveal, toast host |
 | `frontend/src/lib/` | `api.ts`, `auth.ts`, `admin.ts`, `favorites.ts`, `image.ts`, `slugify.ts`, `toast.ts`, `confirm.ts` |
@@ -106,11 +106,11 @@ The backend **refuses to start** unless `JWT_SECRET` is at least 32 characters a
   ```astro
   <Layout title="Recipes — Šećerless"><RecipesIndexView lang="en" /></Layout>
   ```
-  Logic, markup and data fetching belong in the component. Pages under `pages/sr/` use one extra `../` in imports.
+  Logic, markup and data fetching belong in the component. Pages under `pages/en/` use one extra `../` in imports.
 - **Dynamic routes** (`[slug].astro`) use `getStaticPaths()` with `getRecipes()`/`getPosts()`, so only **published** items get pages. SR detail pages call `getRecipeBySlug(slug, 'sr')` and redirect to the SR index when not found.
 - **i18n:**
-  - Every visible string is a key in **both** `en` and `sr` in `i18n/ui.ts`. Missing SR keys fall back to EN silently, so check both tables.
-  - Read strings with `useTranslations(lang)`; build links with `useTranslatedPath(lang)`. Never hard-code `/sr/` paths.
+  - Every visible string is a key in **both** `en` and `sr` in `i18n/ui.ts`. A key missing from `en` falls back to the SR text silently, so check both tables.
+  - Read strings with `useTranslations(lang)`; build links with `useTranslatedPath(lang)`. Never hard-code `/en/` paths.
   - React islands get `lang` as a prop. Text needed by an inline `<script>` is passed via `data-*` attributes (see `contact.astro`).
   - Recipe localisation (including Serbian category names) happens in `localizeRecipe()` in `lib/api.ts`; blog views fall back `titleSr → title` themselves.
 - **API access:** only through `request()` in `lib/api.ts` or the wrappers in `auth.ts`, `admin.ts`, `favorites.ts`. `request()` never throws; it returns `{ ok, status, data }`. Always branch on `ok` and show `data.error` when present.
@@ -142,7 +142,7 @@ The backend **refuses to start** unless `JWT_SECRET` is at least 32 characters a
 
 ### Add a page
 1. `components/<Name>View.astro` taking `lang`.
-2. `pages/<route>.astro` and `pages/sr/<route>.astro`, both thin.
+2. `pages/<route>.astro` (SR) and `pages/en/<route>.astro`, both thin.
 3. Strings in both i18n tables; nav and footer links via `useTranslatedPath`.
 
 ### Add an environment variable

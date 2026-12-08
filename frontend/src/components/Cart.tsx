@@ -1,0 +1,144 @@
+import { useEffect, useState } from 'react';
+import { useTranslations, useTranslatedPath } from '../i18n/utils';
+import {
+  clearCart, formatPrice, getCart, getProducts, onCartChange, placeOrder, productName, setQuantity,
+  type CartLine, type Product,
+} from '../lib/shop';
+import { optimizeImage, posStyle } from '../lib/image';
+import { showToast } from '../lib/toast';
+
+const EMPTY_FORM = { name: '', email: '', phone: '', address: '', city: '', postalCode: '', note: '' };
+
+export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
+  const t = useTranslations(lang);
+  const path = useTranslatedPath(lang);
+  const [products, setProducts] = useState<Product[] | null>(null);
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const [placed, setPlaced] = useState<number | null>(null);
+
+  useEffect(() => {
+    getProducts().then((list) => {
+      setProducts(list);
+      // Drop lines for products that were removed or sold out since they were added
+      const available = new Set(list.filter((p) => p.inStock).map((p) => p.id));
+      const gone = getCart().filter((l) => !available.has(l.productId));
+      if (gone.length) {
+        gone.forEach((l) => setQuantity(l.productId, 0));
+        showToast(t('cart.unavailable'), 'info');
+      }
+    });
+    setCart(getCart());
+    return onCartChange(() => setCart(getCart()));
+  }, []);
+
+  if (placed !== null) {
+    return (
+      <div className="text-center py-16 flex flex-col items-center gap-4">
+        <span className="text-5xl">🌴</span>
+        <h2 className="text-2xl font-bold">{t('cart.thanksTitle')}</h2>
+        <p className="opacity-70 max-w-md">{t('cart.thanksText').replace('{number}', String(placed))}</p>
+        <a href={path('/shop')} className="btn btn-primary mt-2">{t('cart.browse')}</a>
+      </div>
+    );
+  }
+
+  if (!products) {
+    return (
+      <div className="flex justify-center py-24">
+        <span className="loading loading-spinner loading-lg text-primary" />
+      </div>
+    );
+  }
+
+  const lines = cart.flatMap((l) => {
+    const product = products.find((p) => p.id === l.productId);
+    return product ? [{ ...l, product }] : [];
+  });
+  const total = lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0);
+
+  if (lines.length === 0) {
+    return (
+      <div className="text-center py-16 flex flex-col items-center gap-4">
+        <p className="opacity-70">{t('cart.empty')}</p>
+        <a href={path('/shop')} className="btn btn-primary">{t('cart.browse')}</a>
+      </div>
+    );
+  }
+
+  const set = (patch: Partial<typeof form>) => setForm((f) => ({ ...f, ...patch }));
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError('');
+    setSending(true);
+    const { ok, data } = await placeOrder({ ...form, items: cart });
+    setSending(false);
+    if (!ok) return setError(data?.error || t('cart.failed'));
+    clearCart();
+    setPlaced(data.number);
+  }
+
+  const field = (key: keyof typeof EMPTY_FORM, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <label className="fieldset">
+      <span className="fieldset-legend justify-start">{label}</span>
+      <input className="input w-full" value={form[key]} onChange={(e) => set({ [key]: e.target.value })} required {...props} />
+    </label>
+  );
+
+  return (
+    <div className="grid gap-10 lg:grid-cols-2">
+      <ul className="flex flex-col gap-4 self-start">
+        {lines.map(({ product, quantity }) => (
+          <li key={product.id} className="flex items-center gap-4 rounded-box bg-base-100 p-3 shadow-sm">
+            <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg bg-base-200">
+              {product.imageUrl && (
+                <img src={optimizeImage(product.imageUrl, 200)} alt="" className="h-full w-full object-cover" style={posStyle(product.imagePosY)} />
+              )}
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-medium truncate">{productName(product, lang)}</p>
+              <p className="text-sm opacity-70">{formatPrice(product.price)}</p>
+              <div className="join mt-1">
+                <button type="button" className="join-item btn btn-xs" aria-label="−" onClick={() => setQuantity(product.id, quantity - 1)}>−</button>
+                <span className="join-item btn btn-xs btn-ghost pointer-events-none">{quantity}</span>
+                <button type="button" className="join-item btn btn-xs" aria-label="+" onClick={() => setQuantity(product.id, quantity + 1)}>+</button>
+              </div>
+            </div>
+            <div className="text-right">
+              <p className="font-semibold">{formatPrice(product.price * quantity)}</p>
+              <button type="button" className="btn btn-ghost btn-xs" onClick={() => setQuantity(product.id, 0)}>{t('cart.remove')}</button>
+            </div>
+          </li>
+        ))}
+        <li className="flex justify-between px-3 text-lg font-semibold">
+          <span>{t('cart.total')}</span>
+          <span>{formatPrice(total)}</span>
+        </li>
+      </ul>
+
+      <form onSubmit={submit} className="flex flex-col gap-3">
+        <h2 className="text-xl font-bold">{t('cart.delivery')}</h2>
+        {error && <div className="alert alert-error text-sm py-2"><span>{error}</span></div>}
+        {field('name', t('cart.name'), { autoComplete: 'name', maxLength: 100 })}
+        {field('email', t('cart.email'), { type: 'email', autoComplete: 'email', maxLength: 150 })}
+        {field('phone', t('cart.phone'), { type: 'tel', autoComplete: 'tel', maxLength: 40 })}
+        {field('address', t('cart.address'), { autoComplete: 'street-address', maxLength: 200 })}
+        <div className="grid grid-cols-2 gap-3">
+          {field('city', t('cart.city'), { autoComplete: 'address-level2', maxLength: 100 })}
+          {field('postalCode', t('cart.postalCode'), { autoComplete: 'postal-code', maxLength: 20 })}
+        </div>
+        <label className="fieldset">
+          <span className="fieldset-legend justify-start">{t('cart.note')}</span>
+          <textarea className="textarea w-full" rows={2} maxLength={500} value={form.note} onChange={(e) => set({ note: e.target.value })} />
+        </label>
+        <p className="text-sm opacity-70">{t('cart.payment')}</p>
+        <button type="submit" className="btn btn-primary" disabled={sending}>
+          {sending ? <span className="loading loading-spinner loading-sm" /> : `${t('cart.place')} · ${formatPrice(total)}`}
+        </button>
+      </form>
+    </div>
+  );
+}

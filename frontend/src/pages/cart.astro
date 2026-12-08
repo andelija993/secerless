@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Cart from '../components/Cart';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<Layout title={t('cart.title')}>
+  <section class="max-w-6xl mx-auto px-4 py-16">
+    <h1 class="text-4xl font-bold mb-2">{t('cart.heading')}</h1>
+    <div class="mb-8"></div>
+    <Cart lang={lang} client:load />
+  </section>
+</Layout>

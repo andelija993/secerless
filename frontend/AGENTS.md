@@ -14,7 +14,7 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 - The API must be running: `cd ../backend && npm run dev`. Its URL comes from `PUBLIC_API_URL` (default `http://localhost:4000/api`, see `.env.example`).
 - Verify changes with `npx astro check`, then `npm run build`. The build fetches published recipes and posts from the API to generate `[slug]` pages, so it fails or produces empty pages without the backend.
-- Check every UI change at `/…` **and** `/sr/…`, in light **and** dark theme.
+- Check every UI change at `/…` (SR) **and** `/en/…`, in light **and** dark theme.
 
 ## Stack specifics
 

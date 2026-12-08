@@ -1,0 +1,16 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Shop from '../components/Shop';
+import { getLangFromUrl, useTranslations } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<Layout title={t('shop.title')}>
+  <section class="max-w-6xl mx-auto px-4 py-16">
+    <h1 class="text-4xl font-bold mb-2">{t('shop.heading')}</h1>
+    <p class="opacity-70 mb-10">{t('shop.subtitle')}</p>
+    <Shop lang={lang} client:load />
+  </section>
+</Layout>

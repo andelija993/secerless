@@ -1,0 +1,16 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getLangFromUrl, useTranslations } from '../../i18n/utils';
+import FavoritesGrid from '../../components/FavoritesGrid';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+---
+
+<Layout title="My Favorites — Šećerless">
+  <section class="max-w-6xl mx-auto px-4 py-16">
+    <h1 class="text-4xl font-bold mb-8">{t('favorites.title')}</h1>
+    <FavoritesGrid lang={lang} client:load />
+  </section>
+</Layout>
+

@@ -18,3 +18,16 @@
   status = 200
   force = true
 
+
+# Serbian is the default language and lives at the root; keep old /sr links working
+[[redirects]]
+  from = "/sr"
+  to = "/"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/sr/*"
+  to = "/:splat"
+  status = 301
+  force = true
