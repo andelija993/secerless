@@ -52,6 +52,7 @@ export interface BlogPostSummary {
   content: string;
   contentSr: string | null;
   coverImageUrl: string | null;
+  section: 'blog' | 'what-a-date';
   publishedAt: string;
   author: { firstName: string | null; lastName: string | null };
 }
@@ -87,7 +88,6 @@ const CATEGORY_SR: Record<string, string> = {
   dessert: 'Deserti',
   'healthy-dessert': 'Zdravi deserti',
   'ice-cream': 'Sladoled',
-  'what-a-date': 'What a Date',
 };
 
 const pick = (sr: string | null | undefined, en: string) => (sr?.trim() ? sr : en);
@@ -122,10 +122,11 @@ export async function getRecipeBySlug(slug: string, lang: Lang = 'en'): Promise<
   return ok ? localizeRecipe(data, lang) : null;
 }
 
-export async function getPosts(): Promise<BlogPostSummary[]> {
+export async function getPosts(section?: BlogPostSummary['section']): Promise<BlogPostSummary[]> {
   const { ok, status, data } = await request<BlogPostSummary[]>('/blog');
   assertBuildFetch(ok, status, '/blog');
-  return ok ? data : [];
+  if (!ok) return [];
+  return section ? data.filter((p) => p.section === section) : data;
 }
 
 export async function getPostBySlug(slug: string): Promise<BlogPostSummary | null> {

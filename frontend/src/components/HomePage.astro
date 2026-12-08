@@ -13,7 +13,7 @@ const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 const isSr = lang === 'sr';
 
-const [recipes, posts] = await Promise.all([getRecipes(lang), getPosts()]);
+const [recipes, posts] = await Promise.all([getRecipes(lang), getPosts('blog')]);
 const featured = recipes.filter((r) => r.featured);
 const topRecipes = featured.length ? featured : recipes.slice(0, 5);
 const POPULAR_COUNT = 3;
@@ -35,7 +35,6 @@ const emoji: Record<string, string> = {
   dessert: '🍰',
   'healthy-dessert': '🍓',
   'ice-cream': '🍨',
-  'what-a-date': '🌴',
 };
 const categoryMap = new Map<string, { name: string; slug: string; count: number }>();
 for (const r of recipes) {

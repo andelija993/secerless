@@ -4,8 +4,11 @@ import { cached } from '../lib/cache.js';
 const author = { select: { firstName: true, lastName: true } };
 
 // Only fields that were sent; empty Serbian text is stored as null
+const SECTIONS = ['blog', 'what-a-date'];
+
 function postData(body) {
   const data = {};
+  if (SECTIONS.includes(body.section)) data.section = body.section;
   for (const key of ['title', 'slug', 'content', 'coverImageUrl', 'published']) {
     if (body[key] !== undefined) data[key] = body[key];
   }

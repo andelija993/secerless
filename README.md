@@ -3,7 +3,7 @@
 https://secerless.netlify.app/
 
 A bilingual (English / Serbian) recipe blog and food-story site with full
-write-ups, a blog, an admin CMS, a cash-on-delivery shop, favorites for existing accounts (public sign-up is closed) and a contact form.
+write-ups, a blog, an admin CMS, a cash-on-delivery shop, a What a Date section (blog posts with `section: what-a-date`, shown on `/what-a-date` instead of the blog), favorites for existing accounts (public sign-up is closed) and a contact form.
 
 ```
 Secerless/
@@ -123,7 +123,7 @@ Migrations, in order:
 | `PUT /auth/me` | user | Updates first name, last name, avatar |
 | `GET /recipes`, `GET /recipes/:slug` | public | List shows published only, sorted by `position` |
 | `POST /recipes`, `PUT /recipes/:id`, `DELETE /recipes/:id` | admin | New recipes go to the top. Ingredients, steps and gallery are replaced as a whole |
-| `GET /blog`, `GET /blog/:slug` | public | List shows published only, newest first |
+| `GET /blog`, `GET /blog/:slug` | public | List shows published only, newest first; each post has `section` (`blog` or `what-a-date`) |
 | `POST /blog`, `PUT /blog/:id`, `DELETE /blog/:id` | admin | EN and SR fields |
 | `GET /categories` | public | |
 | `GET /products` | public | Published products for the shop |

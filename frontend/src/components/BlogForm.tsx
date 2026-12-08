@@ -17,6 +17,7 @@ export default function BlogForm({ initial, onSave, onCancel }: Props) {
     content: initial?.content ?? '',
     contentSr: initial?.contentSr ?? '',
     coverImageUrl: initial?.coverImageUrl ?? '',
+    section: initial?.section ?? 'blog',
     published: initial?.published ?? true,
   });
   const [preview, setPreview] = useState<'en' | 'sr' | null>(null);
@@ -69,6 +70,14 @@ export default function BlogForm({ initial, onSave, onCancel }: Props) {
         </span>
         <input type="text" className="input w-full font-mono text-sm" value={form.slug} required onChange={(e) => set({ slug: e.target.value })} />
         <span className="text-xs opacity-50 mt-1">Preview: /blog/{form.slug || '…'}</span>
+      </label>
+
+      <label className="fieldset">
+        <span className="fieldset-legend justify-start">Section</span>
+        <select className="select w-full" value={form.section} onChange={(e) => set({ section: e.target.value })}>
+          <option value="blog">Blog</option>
+          <option value="what-a-date">What a Date</option>
+        </select>
       </label>
 
       <ImageUpload value={form.coverImageUrl} onUpload={(url) => set({ coverImageUrl: url })} />

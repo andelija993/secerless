@@ -32,7 +32,7 @@ export default [
     ],
   },
   {
-    ig: 'ig3-2', slug: 'chocolate-date-banana-cups', cat: 'what-a-date',
+    ig: 'ig3-2', slug: 'chocolate-date-banana-cups', cat: 'healthy-dessert',
     title: ['Chocolate Cups with Dates and Banana', 'Čokoladne korpice sa urmama i bananom'],
     desc: ['No-bake and just a few ingredients: dark chocolate, dates, a creamy protein filling and banana.', 'Bez pečenja, sa samo nekoliko sastojaka: crna čokolada, urme, kremasto punjenje i banana.'],
     ingredients: [

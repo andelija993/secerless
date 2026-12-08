@@ -113,6 +113,7 @@ model BlogPost {
   content       String // markdown
   contentSr     String?
   coverImageUrl String?
+  section       String   @default("blog") // "blog" or "what-a-date"
   published     Boolean  @default(true)
   publishedAt   DateTime @default(now())
   createdAt     DateTime @default(now())
