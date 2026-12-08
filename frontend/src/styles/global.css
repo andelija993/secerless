@@ -178,14 +178,6 @@
   font-size: 1.125rem;
   line-height: 1.85;
 }
-.post-content > p:first-of-type::first-letter {
-  float: left;
-  font-size: 4.2rem;
-  line-height: 0.9;
-  font-weight: 700;
-  margin: 0.35rem 0.6rem 0 0;
-  color: var(--color-primary);
-}
 .post-content p {
   margin: 0 0 1.4rem;
   opacity: 0.9;
