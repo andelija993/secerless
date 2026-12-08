@@ -1,0 +1,29 @@
+---
+import { useTranslations, type Lang } from '../i18n/utils';
+import { optimizeImage } from '../lib/image';
+
+const { lang } = Astro.props as { lang: Lang };
+const t = useTranslations(lang);
+
+const PHOTO = 'https://res.cloudinary.com/j16znrw0/image/upload/v1796747332/secerless/shop/wad-flavors.jpg';
+const flavors = ['hazelnut', 'peanut', 'winter', 'berry'] as const;
+---
+
+<section class="mt-20">
+  <h2 class="text-3xl font-bold font-display mb-2">{t('shop.flavors')}</h2>
+  <p class="opacity-70 mb-8">{t('shop.flavorsIntro')}</p>
+  <div class="grid gap-8 md:grid-cols-2 items-center">
+    <img src={optimizeImage(PHOTO, 800)} alt={t('shop.flavorsAlt')} loading="lazy" class="rounded-box shadow-md w-full aspect-square object-cover" />
+    <ul class="flex flex-col gap-4">
+      {flavors.map((key) => (
+        <li class="rounded-box bg-base-100 p-4 shadow-sm">
+          <h3 class="font-display text-xl font-semibold">
+            {t(`flavor.${key}.name`)}
+            {key === 'winter' && <span class="badge badge-secondary badge-sm ml-2 align-middle">{t('shop.limited')}</span>}
+          </h3>
+          <p class="text-sm opacity-70 mt-1">{t(`flavor.${key}.desc`)}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
