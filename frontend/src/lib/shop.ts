@@ -22,6 +22,8 @@ export interface OrderInput {
   postalCode: string;
   note: string;
   items: CartLine[];
+  website: string;
+  elapsed: number;
 }
 
 export interface CartLine {

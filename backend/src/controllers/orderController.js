@@ -4,6 +4,9 @@ import { sendMail } from '../lib/mailer.js';
 const STATUSES = ['NEW', 'CONFIRMED', 'SHIPPED', 'DELIVERED', 'CANCELLED'];
 const MAX_LINES = 20;
 const MAX_QUANTITY = 50;
+const MIN_FILL_MS = 3000;
+const MAX_ORDERS_PER_PHONE = 3;
+const HOUR_MS = 60 * 60 * 1000;
 
 const text = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
@@ -12,6 +15,10 @@ const bad = (message) => Object.assign(new Error(message), { status: 400 });
 // Prices always come from the database, never from the browser
 export async function createOrder(req, res) {
   const { items, note } = req.body;
+
+  // Bots fill the hidden field and submit instantly; pretend success so they don't retry
+  if (req.body.website || !(Number(req.body.elapsed) >= MIN_FILL_MS)) return res.status(201).json({ number: 0, total: 0 });
+
   const customer = {
     name: text(req.body.name, 100),
     email: text(req.body.email, 150),
@@ -23,6 +30,9 @@ export async function createOrder(req, res) {
   if (Object.values(customer).some((v) => !v)) throw bad('Please fill in all the delivery details');
   if (!/^\S+@\S+\.\S+$/.test(customer.email)) throw bad('Please enter a valid email address');
   if (!Array.isArray(items) || items.length === 0 || items.length > MAX_LINES) throw bad('Your cart is empty');
+
+  const recent = await prisma.order.count({ where: { phone: customer.phone, createdAt: { gte: new Date(Date.now() - HOUR_MS) } } });
+  if (recent >= MAX_ORDERS_PER_PHONE) throw Object.assign(new Error('Too many orders from this phone number, please try again later'), { status: 429 });
 
   const quantities = new Map();
   for (const item of items) {

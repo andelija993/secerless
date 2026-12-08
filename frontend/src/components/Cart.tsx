@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslations, useTranslatedPath } from '../i18n/utils';
 import {
   clearCart, formatPrice, getCart, getProducts, onCartChange, placeOrder, productName, setQuantity,
@@ -18,6 +18,8 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [placed, setPlaced] = useState<number | null>(null);
+  const [website, setWebsite] = useState('');
+  const openedAt = useRef(Date.now());
 
   useEffect(() => {
     getProducts().then((list) => {
@@ -74,7 +76,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
     e.preventDefault();
     setError('');
     setSending(true);
-    const { ok, data } = await placeOrder({ ...form, items: cart });
+    const { ok, data } = await placeOrder({ ...form, items: cart, website, elapsed: Date.now() - openedAt.current });
     setSending(false);
     if (!ok) return setError(data?.error || t('cart.failed'));
     clearCart();
@@ -122,6 +124,10 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
       <form onSubmit={submit} className="flex flex-col gap-3">
         <h2 className="text-xl font-bold">{t('cart.delivery')}</h2>
         {error && <div className="alert alert-error text-sm py-2"><span>{error}</span></div>}
+        <input
+          type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden"
+        />
         {field('name', t('cart.name'), { autoComplete: 'name', maxLength: 100 })}
         {field('email', t('cart.email'), { type: 'email', autoComplete: 'email', maxLength: 150 })}
         {field('phone', t('cart.phone'), { type: 'tel', autoComplete: 'tel', maxLength: 40 })}

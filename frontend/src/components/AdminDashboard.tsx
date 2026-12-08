@@ -39,6 +39,7 @@ export default function AdminDashboard({ lang }: { lang: string }) {
   const [user, setUser] = useState<AuthUser | null | undefined>(undefined); // undefined = checking
   const [tab, setTab] = useState<Kind>('recipes');
   const [items, setItems] = useState<Record<Kind, any[]>>({ recipes: [], blog: [], products: [], orders: [] });
+  const newOrders = items.orders.filter((o) => o.status === 'NEW').length;
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   // What the modal is editing (item null = creating new); null = modal closed
@@ -199,6 +200,9 @@ export default function AdminDashboard({ lang }: { lang: string }) {
         {(['recipes', 'blog', 'products', 'orders'] as const).map((kind) => (
           <button key={kind} role="tab" className={`tab ${tab === kind ? 'tab-active' : ''}`} onClick={() => setTab(kind)}>
             {TAB_LABEL[kind]} <span className="badge badge-sm ml-1">{items[kind].length}</span>
+            {kind === 'orders' && newOrders > 0 && (
+              <span className="badge badge-sm badge-error ml-1" title="New orders" aria-label={`${newOrders} new orders`}>{newOrders} new</span>
+            )}
           </button>
         ))}
       </div>
