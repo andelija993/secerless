@@ -119,6 +119,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
           <span>{t('cart.total')}</span>
           <span>{formatPrice(total)}</span>
         </li>
+        <li className="px-3 text-sm opacity-70">{t('cart.shippingNote')}</li>
       </ul>
 
       <form onSubmit={submit} className="flex flex-col gap-3">

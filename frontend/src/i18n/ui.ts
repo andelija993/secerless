@@ -43,7 +43,8 @@ export const ui = {
     'cart.empty': 'Your cart is empty.',
     'cart.browse': 'Browse the shop',
     'cart.remove': 'Remove',
-    'cart.total': 'Total',
+    'cart.total': 'Total (without shipping)',
+    'cart.shippingNote': 'Shipping is not included in the price. The courier fee is paid by the customer on delivery, in addition to the order total.',
     'cart.payment': 'Payment: cash on delivery.',
     'cart.delivery': 'Delivery details',
     'cart.name': 'Full name',
@@ -57,7 +58,7 @@ export const ui = {
     'cart.failed': 'Could not place the order. Please try again.',
     'cart.unavailable': 'Some items are no longer available and were removed from your cart.',
     'cart.thanksTitle': 'Thank you for your order!',
-    'cart.thanksText': "Your order number is #{number}. I'll contact you soon to confirm delivery. You pay in cash when it arrives.",
+    'cart.thanksText': "Your order number is #{number}. I'll contact you soon to confirm delivery. You pay in cash when it arrives, plus the shipping fee.",
 
     'home.title': 'Šećerless — Recipes worth sharing. 🍲',
     'home.subtitle':
@@ -183,7 +184,8 @@ export const ui = {
     'cart.empty': 'Vaša korpa je prazna.',
     'cart.browse': 'Pogledaj prodavnicu',
     'cart.remove': 'Ukloni',
-    'cart.total': 'Ukupno',
+    'cart.total': 'Ukupno (bez poštarine)',
+    'cart.shippingNote': 'Poštarina nije uračunata u cenu i kupac je plaća dodatno prilikom preuzimanja pošiljke.',
     'cart.payment': 'Plaćanje: pouzećem.',
     'cart.delivery': 'Podaci za dostavu',
     'cart.name': 'Ime i prezime',
@@ -197,7 +199,7 @@ export const ui = {
     'cart.failed': 'Porudžbina nije poslata. Pokušajte ponovo.',
     'cart.unavailable': 'Neki proizvodi više nisu dostupni i uklonjeni su iz korpe.',
     'cart.thanksTitle': 'Hvala na porudžbini!',
-    'cart.thanksText': 'Broj vaše porudžbine je #{number}. Uskoro ću vas kontaktirati radi potvrde dostave. Plaćate gotovinom prilikom preuzimanja.',
+    'cart.thanksText': 'Broj vaše porudžbine je #{number}. Uskoro ću vas kontaktirati radi potvrde dostave. Plaćate gotovinom prilikom preuzimanja, uz poštarinu.',
 
     'home.title': 'Šećerless — Recepti vredni deljenja. 🍲',
     'home.subtitle':
