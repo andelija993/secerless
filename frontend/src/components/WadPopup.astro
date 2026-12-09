@@ -6,7 +6,7 @@ const { lang } = Astro.props as { lang: Lang };
 const t = useTranslations(lang);
 const translatePath = useTranslatedPath(lang);
 
-const PHOTO = 'https://res.cloudinary.com/j16znrw0/image/upload/v1796747332/secerless/shop/wad-flavors.jpg';
+const PHOTO = 'https://res.cloudinary.com/j16znrw0/image/upload/v1796792645/secerless/shop/wad-photo-andelija.jpg';
 const skip = ['/shop', '/what-a-date', '/cart', '/admin', '/login'].map((p) => translatePath(p));
 ---
 
@@ -20,7 +20,7 @@ const skip = ['/shop', '/what-a-date', '/cart', '/admin', '/login'].map((p) => t
     <form method="dialog">
       <button class="btn btn-circle btn-sm absolute right-3 top-3 z-10 bg-base-100/90 border-0" aria-label={t('popup.close')}>✕</button>
     </form>
-    <img src={optimizeImage(PHOTO, 700)} alt="" class="h-44 w-full object-cover sm:h-52" loading="lazy" />
+    <img src={optimizeImage(PHOTO, 700)} alt="" class="h-56 w-full object-cover object-[center_20%] sm:h-64" loading="lazy" />
     <div class="p-6 text-center">
       <p class="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{t('popup.kicker')}</p>
       <h2 id="wad-popup-title" class="mt-2 font-display text-3xl font-semibold">What a Date!</h2>
