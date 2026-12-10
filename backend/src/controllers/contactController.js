@@ -9,17 +9,10 @@ export async function submitContactMessage(req, res) {
   }
   const saved = await prisma.comment.create({ data: { name, email, message } });
 
-  // The message is already saved, so a mail failure shouldn't fail the request
-  try {
-    await sendMail({
-      subject: `Šećerless — new message from ${name}`,
-      text: `From: ${name} <${email}>\n\n${message}`,
-      replyTo: email,
-    });
-  } catch (err) {
-    console.error('Failed to send contact email', err);
-  }
-
+  sendMail({
+    subject: `Šećerless — new message from ${name}`,
+    text: `From: ${name} <${email}>\n\n${message}`,
+    replyTo: email,
+  }).catch((err) => console.error('Failed to send contact email', err));
   res.status(201).json(saved);
 }
-

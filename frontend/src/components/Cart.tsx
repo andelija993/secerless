@@ -15,6 +15,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
   const [products, setProducts] = useState<Product[] | null>(null);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [placed, setPlaced] = useState<number | null>(null);
@@ -76,7 +77,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
     e.preventDefault();
     setError('');
     setSending(true);
-    const { ok, data } = await placeOrder({ ...form, items: cart, website, elapsed: Date.now() - openedAt.current });
+    const { ok, data } = await placeOrder({ ...form, fulfillment, items: cart, website, elapsed: Date.now() - openedAt.current });
     setSending(false);
     if (!ok) return setError(data?.error || t('cart.failed'));
     clearCart();
@@ -132,16 +133,51 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
         {field('name', t('cart.name'), { autoComplete: 'name', maxLength: 100 })}
         {field('email', t('cart.email'), { type: 'email', autoComplete: 'email', maxLength: 150 })}
         {field('phone', t('cart.phone'), { type: 'tel', autoComplete: 'tel', maxLength: 40 })}
-        {field('address', t('cart.address'), { autoComplete: 'street-address', maxLength: 200 })}
         <div className="grid grid-cols-2 gap-3">
-          {field('city', t('cart.city'), { autoComplete: 'address-level2', maxLength: 100 })}
-          {field('postalCode', t('cart.postalCode'), { autoComplete: 'postal-code', maxLength: 20 })}
+          <label className="fieldset">
+            <span className="fieldset-legend justify-start">{t('cart.city')}</span>
+            <select
+              className="select w-full"
+              value={form.city}
+              required
+              onChange={(e) => {
+                const city = e.target.value;
+                set({ city });
+                if (city === 'Vlasotince') setFulfillment('pickup');
+              }}
+            >
+              <option value="">{t('cart.cityPlaceholder')}</option>
+              <option value="Vlasotince">{t('cart.cityVlasotince')}</option>
+              <option value="Niš">{t('cart.cityNis')}</option>
+              <option value="Leskovac">{t('cart.cityLeskovac')}</option>
+              <option value="Beograd">{t('cart.cityBelgrade')}</option>
+            </select>
+          </label>
+          <label className="fieldset">
+            <span className="fieldset-legend justify-start">{t('cart.fulfillment')}</span>
+            <select
+              className="select w-full"
+              value={fulfillment}
+              required
+              disabled={!form.city}
+              onChange={(e) => setFulfillment(e.target.value === 'pickup' ? 'pickup' : 'delivery')}
+            >
+              <option value="delivery" disabled={form.city === 'Vlasotince'}>{t('cart.deliveryOption')}</option>
+              <option value="pickup">{t('cart.pickupOption')}</option>
+            </select>
+          </label>
         </div>
+        {fulfillment === 'delivery' && (
+          <div className="grid grid-cols-2 gap-3">
+            {field('address', t('cart.address'), { autoComplete: 'street-address', maxLength: 200 })}
+            {field('postalCode', t('cart.postalCode'), { autoComplete: 'postal-code', maxLength: 20 })}
+          </div>
+        )}
         <label className="fieldset">
           <span className="fieldset-legend justify-start">{t('cart.note')}</span>
           <textarea className="textarea w-full" rows={2} maxLength={500} value={form.note} onChange={(e) => set({ note: e.target.value })} />
         </label>
-        <p className="text-sm opacity-70">{t('cart.payment')}</p>
+        {t('cart.payment') && <p className="text-sm opacity-70">{t('cart.payment')}</p>}
         <button type="submit" className="btn btn-primary" disabled={sending}>
           {sending ? <span className="loading loading-spinner loading-sm" /> : `${t('cart.place')} · ${formatPrice(total)}`}
         </button>

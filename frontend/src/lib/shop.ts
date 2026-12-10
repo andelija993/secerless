@@ -20,6 +20,7 @@ export interface OrderInput {
   address: string;
   city: string;
   postalCode: string;
+  fulfillment: 'delivery' | 'pickup';
   note: string;
   items: CartLine[];
   website: string;

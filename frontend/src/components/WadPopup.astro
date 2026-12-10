@@ -7,7 +7,7 @@ const translatePath = useTranslatedPath(lang);
 
 const VIDEO = 'https://res.cloudinary.com/j16znrw0/video/upload/v1796895555/secerless/shop/wad-popup-video.mp4';
 const POSTER = 'https://res.cloudinary.com/j16znrw0/video/upload/so_0/v1796895555/secerless/shop/wad-popup-video.jpg';
-const skip = ['/shop', '/what-a-date', '/cart', '/admin', '/login'].map((p) => translatePath(p));
+const skip = ['/cart', '/admin', '/login'].map((p) => translatePath(p));
 ---
 
 <dialog
@@ -67,7 +67,7 @@ const skip = ['/shop', '/what-a-date', '/cart', '/admin', '/login'].map((p) => t
   const dialog = document.getElementById('wad-popup') as HTMLDialogElement | null;
   const video = dialog?.querySelector<HTMLVideoElement>('[data-popup-video]');
   const soundToggle = dialog?.querySelector<HTMLButtonElement>('[data-sound-toggle]');
-  const KEY = 'secerless:wad-popup';
+  const KEY = 'secerless:wad-popup:v2';
   const HIDE_MS = 3 * 24 * 60 * 60 * 1000;
 
   function updateSoundButton() {
@@ -111,7 +111,7 @@ const skip = ['/shop', '/what-a-date', '/cart', '/admin', '/login'].map((p) => t
             video.controls = true;
           }
         }
-      }, 6000);
+      }, 3000);
     }
     dialog.addEventListener('close', () => {
       localStorage.setItem(KEY, String(Date.now()));

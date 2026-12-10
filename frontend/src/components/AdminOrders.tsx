@@ -40,7 +40,7 @@ export default function AdminOrders({ orders, onStatus, onDelete }: Props) {
 
           <div className="text-sm opacity-80">
             <p>{o.name} · <a className="link" href={`mailto:${o.email}`}>{o.email}</a> · <a className="link" href={`tel:${o.phone}`}>{o.phone}</a></p>
-            <p>{o.address}, {o.postalCode} {o.city}</p>
+            <p>{o.address}{o.postalCode ? `, ${o.postalCode}` : ''} {o.city}</p>
             {o.note && <p className="italic">“{o.note}”</p>}
           </div>
 

@@ -69,7 +69,8 @@ const lang = getLangFromUrl(Astro.url);
     <div
       id="global-toast-root"
       popover="manual"
-      class="toast toast-top toast-end top-[5.5rem] m-0 border-0 bg-transparent p-0 overflow-visible whitespace-normal max-w-[calc(100vw-2rem)] pointer-events-none"
+      class="m-0 flex max-w-[calc(100vw-2rem)] flex-col items-end gap-2 border-0 bg-transparent p-0 whitespace-normal pointer-events-none"
+      style="position: fixed; inset: auto 1rem 1rem auto;"
     ></div>
 
     <script is:inline>
@@ -91,10 +92,15 @@ const lang = getLangFromUrl(Astro.url);
           const alertClass =
             type === 'success' ? 'alert-success' : type === 'error' ? 'alert-error' : 'alert-info';
           const toast = document.createElement('div');
-          toast.className = `alert ${alertClass} shadow-lg pointer-events-auto`;
+          toast.className = `flex items-center gap-2 rounded-full border border-base-300 bg-base-100/95 px-4 py-3 text-sm text-base-content shadow-xl backdrop-blur pointer-events-auto ${type === 'success' ? 'border-success/30' : type === 'error' ? 'border-error/30' : 'border-info/30'}`;
           toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+          const icon = document.createElement('span');
+          icon.className = `flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${alertClass}`;
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = type === 'success' ? '✓' : type === 'error' ? '!' : 'i';
           const span = document.createElement('span');
           span.textContent = String(message); // textContent avoids HTML injection
+          toast.appendChild(icon);
           toast.appendChild(span);
           root.appendChild(toast);
           bringToFront();
@@ -111,6 +117,20 @@ const lang = getLangFromUrl(Astro.url);
         });
       })();
     </script>
+    <style>
+      #global-toast-root {
+        position: fixed !important;
+        inset: auto 1rem 1rem auto !important;
+      }
+
+      @media (max-width: 640px) {
+        #global-toast-root {
+          left: 50% !important;
+          right: auto !important;
+          align-items: center;
+          transform: translateX(-50%);
+        }
+      }
+    </style>
   </body>
 </html>
-
