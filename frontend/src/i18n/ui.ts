@@ -11,7 +11,6 @@ export const ui = {
   en: {
     'nav.home': 'Home',
     'nav.recipes': 'Recipes',
-    'nav.blog': 'Blog',
     'nav.whatADate': 'What a Date',
     'nav.about': 'About Me',
     'nav.contact': 'Contact',
@@ -73,17 +72,13 @@ export const ui = {
     'home.eyebrow': 'Home cooking · Sugar-free treats · Stories',
     'home.headline1': 'Recipes worth',
     'home.headline2': 'sharing.',
-    'home.ctaBlog': 'Read the blog',
     'home.statRecipes': 'recipes',
-    'home.statPosts': 'stories',
     'home.statLangs': 'languages',
     'home.categories': 'Find something tasty',
     'home.categoriesSub': "Browse by what you're craving.",
     'home.featuredEyebrow': 'Fresh from the kitchen',
     'home.popularEyebrow': 'Loved by readers',
     'home.popularTitle': 'Most popular recipes',
-    'home.latestStories': 'Latest stories',
-    'home.allPosts': 'All stories →',
     'home.allRecipes': 'All recipes →',
     'home.instaTitle': 'Cooking along on Instagram?',
     'home.instaText': 'Daily bites, behind-the-scenes and new recipes first — come say hi.',
@@ -115,8 +110,6 @@ export const ui = {
     'recipes.save': '❤️ Save to Favorites',
     'recipes.ingredients': 'Ingredients',
     'recipes.steps': 'Steps',
-
-    'blog.title': 'Blog',
 
     'login.title': 'Log In',
     'login.email': 'Email',
@@ -157,7 +150,6 @@ export const ui = {
   sr: {
     'nav.home': 'Početna',
     'nav.recipes': 'Recepti',
-    'nav.blog': 'Blog',
     'nav.whatADate': 'What a Date',
     'nav.about': 'O meni',
     'nav.contact': 'Kontakt',
@@ -219,17 +211,13 @@ export const ui = {
     'home.eyebrow': 'Domaća kuhinja · Slatkiši bez šećera · Priče',
     'home.headline1': 'Recepti vredni',
     'home.headline2': 'deljenja.',
-    'home.ctaBlog': 'Čitaj blog',
     'home.statRecipes': 'recepata',
-    'home.statPosts': 'priča',
     'home.statLangs': 'jezika',
     'home.categories': 'Pronađi nešto ukusno',
     'home.categoriesSub': 'Izaberi po tome šta ti se jede.',
     'home.featuredEyebrow': 'Sveže iz kuhinje',
     'home.popularEyebrow': 'Omiljeno kod čitalaca',
     'home.popularTitle': 'Najpopularniji recepti',
-    'home.latestStories': 'Najnovije priče',
-    'home.allPosts': 'Sve priče →',
     'home.allRecipes': 'Svi recepti →',
     'home.instaTitle': 'Kuvaš sa mnom na Instagramu?',
     'home.instaText': 'Svakodnevni zalogaji, iza kulisa i novi recepti prvi — svrati da se pozdravimo.',
@@ -261,8 +249,6 @@ export const ui = {
     'recipes.save': '❤️ Sačuvaj u omiljene',
     'recipes.ingredients': 'Sastojci',
     'recipes.steps': 'Koraci',
-
-    'blog.title': 'Blog',
 
     'login.title': 'Prijava',
     'login.email': 'Email',
@@ -301,4 +287,3 @@ export const ui = {
     'profile.saved': 'Sačuvano!',
   },
 } as const;
-

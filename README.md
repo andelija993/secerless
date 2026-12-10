@@ -2,8 +2,7 @@
 
 https://secerless.netlify.app/
 
-A bilingual (English / Serbian) recipe blog and food-story site with full
-write-ups, a blog, an admin CMS, a cash-on-delivery shop, a What a Date section (blog posts with `section: what-a-date`, shown on `/what-a-date` instead of the blog), favorites for existing accounts (public sign-up is closed) and a contact form.
+A bilingual (English / Serbian) recipe site with a cash-on-delivery shop, a dedicated What a Date section, an admin CMS, favorites for existing accounts (public sign-up is closed) and a contact form. The general blog is currently hidden; its posts remain in the admin and database.
 
 ```
 Secerless/
@@ -215,4 +214,3 @@ Existing recipes were imported from Instagram data exports using Node.js scripts
 2. `import.mjs` validates the data, uploads photos and videos to Cloudinary, and creates the recipes through Prisma. It is safe to re-run and supports a `--dry-run` mode.
 3. `check.mjs` reports imported recipes with missing data.
 4. `scripts/healthy-desserts.mjs` sorts sugar-free desserts into their own category.
-

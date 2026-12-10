@@ -69,7 +69,9 @@ export default function BlogForm({ initial, onSave, onCancel }: Props) {
           Slug <span className="opacity-50 font-normal">(URL path — must be unique)</span>
         </span>
         <input type="text" className="input w-full font-mono text-sm" value={form.slug} required onChange={(e) => set({ slug: e.target.value })} />
-        <span className="text-xs opacity-50 mt-1">Preview: /blog/{form.slug || '…'}</span>
+        <span className="text-xs opacity-50 mt-1">
+          Preview: /{form.section === 'what-a-date' ? 'what-a-date' : 'blog'}/{form.slug || '…'}
+        </span>
       </label>
 
       <label className="fieldset">
@@ -149,4 +151,3 @@ export default function BlogForm({ initial, onSave, onCancel }: Props) {
     </form>
   );
 }
-

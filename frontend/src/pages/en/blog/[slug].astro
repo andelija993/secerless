@@ -1,22 +1,13 @@
 ---
-import Layout from '../../../layouts/Layout.astro';
-import BlogPostView from '../../../components/BlogPostView.astro';
-import { getPosts, getPostBySlug } from '../../../lib/api';
+import { getPosts } from '../../../lib/api';
 
 export async function getStaticPaths() {
   const posts = await getPosts();
-  return posts.map((p) => ({ params: { slug: p.slug } }));
+  return posts.map((post) => ({ params: { slug: post.slug } }));
 }
 
-const { slug } = Astro.params;
-const post = await getPostBySlug(slug!);
-
-if (!post) {
-  return Astro.redirect('/404');
-}
+const post = (await getPosts()).find((item) => item.slug === Astro.params.slug);
+return post?.section === 'what-a-date'
+  ? Astro.redirect(`/en/what-a-date/${post.slug}`)
+  : Astro.redirect('/en/');
 ---
-
-<Layout title={`${post.title} — Šećerless`}>
-  <BlogPostView post={post} lang="en" />
-</Layout>
-

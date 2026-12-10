@@ -55,10 +55,12 @@ const cover = optimizeImage(post.coverImageUrl, 1800) ?? 'https://images.unsplas
 const allPosts = await getPosts(post.section);
 const backPath = post.section === 'what-a-date' ? '/what-a-date' : '/blog';
 const related = allPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+const postPath = (slug: string) =>
+  post.section === 'what-a-date' ? `/what-a-date/${slug}` : `/blog/${slug}`;
 
 const txt = isSr
-  ? { back: post.section === 'what-a-date' ? '← Nazad na What a Date' : '← Nazad na blog', by: 'Autor', read: 'min čitanja', more: 'Još priča', readMore: 'Pročitaj →', journal: 'Kuhinjske beleške', share: 'Podeli', copied: 'Link je kopiran' }
-  : { back: post.section === 'what-a-date' ? '← Back to What a Date' : '← Back to blog', by: 'By', read: 'min read', more: 'More stories', readMore: 'Read →', journal: 'Kitchen Notes', share: 'Share', copied: 'Link copied' };
+  ? { back: post.section === 'what-a-date' ? '← Nazad na What a Date' : '← Nazad na blog', by: 'Autor', read: 'min čitanja', more: 'Još priča', readMore: 'Pročitaj →', journal: post.section === 'what-a-date' ? 'What a Date' : 'Kuhinjske beleške', share: 'Podeli', copied: 'Link je kopiran' }
+  : { back: post.section === 'what-a-date' ? '← Back to What a Date' : '← Back to blog', by: 'By', read: 'min read', more: 'More stories', readMore: 'Read →', journal: post.section === 'what-a-date' ? 'What a Date' : 'Kitchen Notes', share: 'Share', copied: 'Link copied' };
 ---
 
 <article class="blog-post">
@@ -128,7 +130,7 @@ const txt = isSr
       <div class="grid gap-6 md:grid-cols-3">
         {related.map((p) => (
           <a
-            href={translatePath(`/blog/${p.slug}`)}
+            href={translatePath(postPath(p.slug))}
             class="group card overflow-hidden bg-base-100 border border-base-200 shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300"
           >
             <figure class="overflow-hidden">
@@ -169,4 +171,3 @@ const txt = isSr
     });
   });
 </script>
-

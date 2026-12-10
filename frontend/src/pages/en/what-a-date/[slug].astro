@@ -1,0 +1,21 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import BlogPostView from '../../../components/BlogPostView.astro';
+import { getPosts, getPostBySlug } from '../../../lib/api';
+
+export async function getStaticPaths() {
+  const posts = await getPosts('what-a-date');
+  return posts.map((post) => ({ params: { slug: post.slug } }));
+}
+
+const { slug } = Astro.params;
+const post = await getPostBySlug(slug!);
+
+if (!post || post.section !== 'what-a-date') {
+  return Astro.redirect('/en/what-a-date');
+}
+---
+
+<Layout title={`${post.title} — What a Date`}>
+  <BlogPostView post={post} lang="en" />
+</Layout>
