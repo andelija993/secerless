@@ -54,7 +54,7 @@ export default function ProfileMenu({ lang }: { lang: Lang }) {
             <ul className="menu w-full p-0">
               <li><a href={translatePath('/profile')}>👤 {t('profile.myProfile')}</a></li>
               <li><a href={translatePath('/favorites')}>❤️ {t('profile.favorites')}</a></li>
-              {user.role === 'ADMIN' && <li><a href={translatePath('/admin')}>🛠️ {t('profile.admin')}</a></li>}
+              {user.role === 'ADMIN' && <li className="hidden lg:list-item"><a href={translatePath('/admin')}>🛠️ {t('profile.admin')}</a></li>}
             </ul>
             <div className="divider my-1" />
             <ul className="menu w-full p-0">
@@ -70,4 +70,3 @@ export default function ProfileMenu({ lang }: { lang: Lang }) {
     </div>
   );
 }
-
