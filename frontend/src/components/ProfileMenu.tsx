@@ -23,7 +23,7 @@ export default function ProfileMenu({ lang }: { lang: Lang }) {
   const displayName = user ? fullName || user.email : t('profile.guest');
 
   return (
-    <div className={`dropdown dropdown-end ${loading || user?.role === 'ADMIN' ? 'hidden lg:block' : ''}`}>
+    <div className="dropdown dropdown-end hidden lg:block">
       <div
         tabIndex={0}
         role="button"
