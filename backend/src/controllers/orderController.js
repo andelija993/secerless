@@ -32,7 +32,7 @@ export async function createOrder(req, res) {
   const { items, note, fulfillment } = req.body;
 
   // Bots fill the hidden field and submit instantly; pretend success so they don't retry
-  if (req.body.website || !(Number(req.body.elapsed) >= MIN_FILL_MS)) return res.status(201).json({ number: 0, total: 0 });
+  if (req.body.website || !(Number(req.body.elapsed) >= MIN_FILL_MS)) return res.status(201).json({ total: 0 });
 
   const cityInput = text(req.body.city, 100).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('sr');
   const city = CITIES.get(cityInput);
@@ -149,7 +149,7 @@ export async function createOrder(req, res) {
     replyTo: customer.email,
   }).catch((err) => console.error('Failed to send order email', err));
 
-  res.status(201).json({ number: order.number, total });
+  res.status(201).json({ total });
 }
 
 export async function getOrders(req, res) {

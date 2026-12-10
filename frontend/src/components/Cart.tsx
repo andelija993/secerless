@@ -19,7 +19,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
   const [fulfillment, setFulfillment] = useState<'delivery' | 'pickup'>('delivery');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
-  const [placed, setPlaced] = useState<number | null>(null);
+  const [placed, setPlaced] = useState(false);
   const [website, setWebsite] = useState('');
   const openedAt = useRef(Date.now());
 
@@ -38,12 +38,12 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
     return onCartChange(() => setCart(getCart()));
   }, []);
 
-  if (placed !== null) {
+  if (placed) {
     return (
       <div className="text-center py-16 flex flex-col items-center gap-4">
         <span className="text-5xl">🌴</span>
         <h2 className="text-2xl font-bold">{t('cart.thanksTitle')}</h2>
-        <p className="opacity-70 max-w-md">{t('cart.thanksText').replace('{number}', String(placed))}</p>
+        <p className="opacity-70 max-w-md">{t('cart.thanksText')}</p>
         <a href={path('/shop')} className="btn btn-primary mt-2">{t('cart.browse')}</a>
       </div>
     );
@@ -83,7 +83,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
     setSending(false);
     if (!ok) return setError(data?.error || t('cart.failed'));
     clearCart();
-    setPlaced(data.number);
+    setPlaced(true);
   }
 
   const field = (key: keyof typeof EMPTY_FORM, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (

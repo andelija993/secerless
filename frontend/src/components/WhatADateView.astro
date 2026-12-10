@@ -15,12 +15,31 @@ const isSr = lang === 'sr';
 
 const posts = await getPosts('what-a-date');
 const photos = {
-  hero: 'https://res.cloudinary.com/j16znrw0/image/upload/v1796792645/secerless/shop/wad-photo-andelija.jpg',
+  hero: '/what-a-date/andelija-holiday-box.webp',
+  heroSmile: '/what-a-date/andelija-boxes-smile.webp',
+  heroPlayful: '/what-a-date/andelija-boxes-playful.webp',
   gift: 'https://res.cloudinary.com/j16znrw0/image/upload/v1796896309/secerless/shop/wad-story-gift.jpg',
   packaging: 'https://res.cloudinary.com/j16znrw0/image/upload/v1796792647/secerless/shop/wad-photo-tags.png',
   pralines: 'https://res.cloudinary.com/j16znrw0/image/upload/v1796896311/secerless/shop/wad-story-pralines.jpg',
   friends: 'https://res.cloudinary.com/j16znrw0/image/upload/v1796896310/secerless/shop/wad-story-friends.png',
 };
+const heroSlides = [
+  { image: photos.hero, alt: t('wad.story.heroAlt'), caption: t('wad.story.heroCaption') },
+  { image: photos.heroSmile, alt: t('wad.story.heroSmileAlt'), caption: t('wad.story.heroSmileCaption') },
+  { image: photos.heroPlayful, alt: t('wad.story.heroPlayfulAlt'), caption: t('wad.story.heroPlayfulCaption') },
+];
+const sharedMoments = [
+  {
+    image: '/what-a-date/jana-first-taste.webp',
+    alt: t('wad.story.friendAlt'),
+    caption: t('wad.story.friendCaption'),
+  },
+  {
+    image: '/what-a-date/sister-and-box.webp',
+    alt: t('wad.story.sisterAlt'),
+    caption: t('wad.story.sisterCaption'),
+  },
+];
 
 const title = (p: BlogPostSummary) => (isSr ? p.titleSr?.trim() || p.title : p.title);
 const body = (p: BlogPostSummary) => (isSr ? p.contentSr?.trim() || p.content : p.content);
@@ -64,17 +83,123 @@ const txt = isSr
         {t('wad.story.cta')} <span aria-hidden="true">→</span>
       </a>
     </div>
-    <figure class="reveal order-1 mx-auto w-full max-w-md overflow-hidden rounded-[2.5rem] bg-base-200 shadow-2xl ring-8 ring-base-100 lg:order-2" style="--reveal-delay: 120ms">
+    <figure
+      data-wad-carousel
+      class="reveal order-1 mx-auto w-full max-w-md overflow-hidden rounded-[2.5rem] bg-base-200 shadow-2xl ring-8 ring-base-100 lg:order-2"
+      style="--reveal-delay: 120ms"
+      aria-roledescription={t('wad.story.carouselRole')}
+    >
       <img
+        data-carousel-image
         src={optimizeImage(photos.hero, 1000)}
         alt={t('wad.story.heroAlt')}
-        class="aspect-[4/5] w-full object-cover object-[center_30%]"
+        class="aspect-[4/5] w-full object-cover object-[center_30%] transition-opacity duration-300 motion-reduce:transition-none"
         fetchpriority="high"
       />
-      <figcaption class="mx-4 -mt-16 relative mb-4 rounded-2xl bg-base-100/90 px-4 py-3 text-sm font-medium shadow-lg backdrop-blur">
+      <figcaption
+        data-carousel-caption
+        class="mx-4 -mt-16 relative mb-4 rounded-2xl bg-base-100/90 px-4 py-3 text-sm font-medium shadow-lg backdrop-blur"
+      >
         {t('wad.story.heroCaption')}
       </figcaption>
+      <div class="flex items-center justify-center gap-2 px-4 pb-4" role="group" aria-label={t('wad.story.carouselRole')}>
+        {heroSlides.map((_, i) => (
+          <button
+            type="button"
+            data-carousel-dot
+            data-slide-index={i}
+            class:list={[
+              'h-2.5 rounded-full transition-all motion-reduce:transition-none',
+              i === 0 ? 'w-6 bg-primary' : 'w-2.5 bg-base-content/30 hover:bg-primary/60',
+            ]}
+            aria-label={t('wad.story.carouselShow').replace('{number}', String(i + 1))}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          />
+        ))}
+      </div>
+      <div class="hidden" data-carousel-slides aria-hidden="true">
+        {heroSlides.map((slide) => (
+          <span data-slide-image={slide.image} data-slide-alt={slide.alt} data-slide-caption={slide.caption}></span>
+        ))}
+      </div>
     </figure>
+  </div>
+</section>
+
+<script>
+  const carousel = document.querySelector<HTMLElement>('[data-wad-carousel]');
+  const image = carousel?.querySelector<HTMLImageElement>('[data-carousel-image]');
+  const caption = carousel?.querySelector<HTMLElement>('[data-carousel-caption]');
+  const dots = Array.from(carousel?.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]') ?? []);
+  const slides = Array.from(carousel?.querySelectorAll<HTMLElement>('[data-slide-image]') ?? []);
+
+  if (carousel && image && caption && slides.length > 1) {
+    let active = 0;
+    let transitionTimer = 0;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const showSlide = (index: number) => {
+      active = (index + slides.length) % slides.length;
+      const slide = slides[active];
+      dots.forEach((dot, dotIndex) => {
+        const selected = dotIndex === active;
+        dot.setAttribute('aria-pressed', String(selected));
+        dot.classList.toggle('w-6', selected);
+        dot.classList.toggle('w-2.5', !selected);
+        dot.classList.toggle('bg-primary', selected);
+        dot.classList.toggle('bg-base-content/30', !selected);
+      });
+      image.classList.add('opacity-0');
+      window.clearTimeout(transitionTimer);
+      transitionTimer = window.setTimeout(() => {
+        image.src = slide.dataset.slideImage ?? '';
+        image.alt = slide.dataset.slideAlt ?? '';
+        caption.textContent = slide.dataset.slideCaption ?? '';
+        image.classList.remove('opacity-0');
+      }, reducedMotion ? 0 : 180);
+    };
+
+    dots.forEach((dot) => {
+      dot.addEventListener('click', () => showSlide(Number(dot.dataset.slideIndex)));
+    });
+
+    if (!reducedMotion) {
+      let timer = window.setInterval(() => showSlide(active + 1), 5000);
+      carousel.addEventListener('mouseenter', () => window.clearInterval(timer));
+      carousel.addEventListener('mouseleave', () => {
+        window.clearInterval(timer);
+        timer = window.setInterval(() => showSlide(active + 1), 5000);
+      });
+      carousel.addEventListener('focusin', () => window.clearInterval(timer));
+      carousel.addEventListener('focusout', (event) => {
+        if (!carousel.contains(event.relatedTarget as Node | null)) {
+          window.clearInterval(timer);
+          timer = window.setInterval(() => showSlide(active + 1), 5000);
+        }
+      });
+    }
+  }
+</script>
+
+<section class="mx-auto max-w-6xl px-4 py-8 md:py-12">
+  <div class="mx-auto mb-8 max-w-2xl text-center">
+    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-primary">{t('wad.story.sharedEyebrow')}</p>
+    <h2 class="mt-3 font-display text-3xl font-semibold md:text-4xl">{t('wad.story.sharedTitle')}</h2>
+    <p class="mt-4 text-lg leading-relaxed opacity-70">{t('wad.story.sharedText')}</p>
+  </div>
+  <div class="grid gap-6 md:grid-cols-2 md:gap-8">
+    {sharedMoments.map((moment, i) => (
+      <figure class:list={['reveal overflow-hidden rounded-[2rem] bg-base-200 shadow-xl', i === 1 && 'md:mt-12']}>
+        <img
+          src={moment.image}
+          alt={moment.alt}
+          class="aspect-[4/5] w-full object-cover"
+          loading="lazy"
+          decoding="async"
+        />
+        <figcaption class="px-5 py-4 font-display text-lg font-medium">{moment.caption}</figcaption>
+      </figure>
+    ))}
   </div>
 </section>
 
