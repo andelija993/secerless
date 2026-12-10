@@ -38,8 +38,9 @@ npm run dev             # http://localhost:4000
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Admin account created by `db:seed`. If no password is given, a random one is generated and printed once |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Image and video hosting |
 | `CONTACT_TO` | Where contact-form messages and order notifications are emailed |
-| `RESEND_API_KEY`, `RESEND_FROM` | Recommended email delivery via Resend's HTTP API (works from Render); the onboarding sender only delivers to the Resend account owner until a domain is verified |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional SMTP fallback for local development. For Gmail, use an App Password. Resend is preferred when `RESEND_API_KEY` is set |
+| `MAILERSEND_API_TOKEN`, `MAILERSEND_FROM` | Email delivery via MailerSend's HTTP API; verify the sending domain before use. A MailerSend `mlsn.` token in `RESEND_API_KEY` is also detected for compatibility |
+| `RESEND_API_KEY`, `RESEND_FROM` | Optional Resend HTTP API fallback when a MailerSend token is not configured |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` | Optional SMTP fallback for local development. For Gmail, use an App Password. MailerSend or Resend is preferred when its API key is set |
 | `NETLIFY_BUILD_HOOK` | Production only. Admin content changes trigger a site rebuild (debounced 60 s) |
 
 Backend scripts: `dev`, `start`, `build` (Prisma generate + apply migrations, used on deploy), `db:migrate`, `db:generate`, `db:studio`, `db:seed`.
