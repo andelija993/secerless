@@ -8,6 +8,7 @@ import { optimizeImage, posStyle } from '../lib/image';
 import { showToast } from '../lib/toast';
 
 const EMPTY_FORM = { name: '', email: '', phone: '', address: '', city: '', postalCode: '', note: '' };
+const DELIVERY_MINIMUM = 3000;
 
 export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
   const t = useTranslations(lang);
@@ -61,6 +62,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
     return product ? [{ ...l, product }] : [];
   });
   const total = lines.reduce((sum, l) => sum + l.product.price * l.quantity, 0);
+  const deliveryBelowMinimum = fulfillment === 'delivery' && total < DELIVERY_MINIMUM;
 
   if (lines.length === 0) {
     return (
@@ -121,6 +123,11 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
           <span>{formatPrice(total)}</span>
         </li>
         <li className="px-3 text-sm opacity-70">{t('cart.shippingNote')}</li>
+        {deliveryBelowMinimum && (
+          <li className="px-3 text-sm text-error" role="status" aria-live="polite">
+            {t('cart.deliveryMinimum').replace('{amount}', formatPrice(DELIVERY_MINIMUM - total))}
+          </li>
+        )}
       </ul>
 
       <form onSubmit={submit} className="flex flex-col gap-3">
@@ -178,7 +185,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
           <textarea className="textarea w-full" rows={2} maxLength={500} value={form.note} onChange={(e) => set({ note: e.target.value })} />
         </label>
         {t('cart.payment') && <p className="text-sm opacity-70">{t('cart.payment')}</p>}
-        <button type="submit" className="btn btn-primary" disabled={sending}>
+        <button type="submit" className="btn btn-primary" disabled={sending || deliveryBelowMinimum}>
           {sending ? <span className="loading loading-spinner loading-sm" /> : `${t('cart.place')} · ${formatPrice(total)}`}
         </button>
       </form>

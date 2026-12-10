@@ -7,6 +7,7 @@ const MAX_QUANTITY = 50;
 const MIN_FILL_MS = 3000;
 const MAX_ORDERS_PER_PHONE = 3;
 const HOUR_MS = 60 * 60 * 1000;
+const MIN_DELIVERY_TOTAL = 3000;
 const CITIES = new Map([
   ['vlasotince', 'Vlasotince'],
   ['nis', 'Niš'],
@@ -71,13 +72,21 @@ export async function createOrder(req, res) {
 
   const lines = products.map((p) => ({ productId: p.id, name: p.name, price: p.price, quantity: quantities.get(p.id) }));
   const total = lines.reduce((sum, l) => sum + l.price * l.quantity, 0);
+  if (fulfillment === 'delivery' && total < MIN_DELIVERY_TOTAL) {
+    throw bad('Delivery orders require a minimum product total of 3,000 RSD');
+  }
 
   const order = await prisma.order.create({
     data: { ...customer, note: text(note, 500) || null, total, items: { create: lines } },
     include: { items: true },
   });
 
-  const fulfillmentLabel = fulfillment === 'delivery' ? 'Dostava (+300 RSD)' : 'Preuzimanje po dogovoru';
+  const deliveryFeeNote = city === 'Beograd'
+    ? 'Trošak dostave iznosi 300–500 RSD, u zavisnosti od dela Beograda; cena će biti potvrđena prema adresi i plaća se posebno.'
+    : 'Trošak dostave iznosi 300 RSD i plaća se posebno.';
+  const fulfillmentLabel = fulfillment === 'delivery'
+    ? city === 'Beograd' ? 'Dostava (300–500 RSD; cena se potvrđuje prema adresi)' : 'Dostava (+300 RSD)'
+    : 'Preuzimanje po dogovoru';
   const addressLines = fulfillment === 'delivery'
     ? [`Adresa: ${customer.address}`, `Poštanski broj i grad: ${customer.postalCode} ${customer.city}`]
     : [`Grad: ${customer.city}`, 'Preuzimanje po dogovoru'];
@@ -93,7 +102,7 @@ export async function createOrder(req, res) {
     'DOSTAVA / PREUZIMANJE',
     fulfillmentLabel,
     ...addressLines,
-    fulfillment === 'delivery' ? 'Trošak dostave od 300 RSD plaća se posebno.' : '',
+    fulfillment === 'delivery' ? deliveryFeeNote : '',
     '',
     'KUPAC',
     customer.name,
@@ -121,7 +130,7 @@ export async function createOrder(req, res) {
           <h2 style="margin:0 0 10px;font-size:15px;">Dostava / preuzimanje</h2>
           <p style="margin:0 0 6px;font-size:14px;font-weight:bold;">${fulfillmentLabel}</p>
           ${addressLines.map((line) => `<p style="margin:0 0 5px;font-size:14px;">${escapeHtml(line)}</p>`).join('')}
-          ${fulfillment === 'delivery' ? '<p style="margin:8px 0 0;color:#75665f;font-size:13px;">Trošak dostave od 300 RSD plaća se posebno.</p>' : ''}
+          ${fulfillment === 'delivery' ? `<p style="margin:8px 0 0;color:#75665f;font-size:13px;">${escapeHtml(deliveryFeeNote)}</p>` : ''}
         </div>
         <div style="margin-top:24px;">
           <h2 style="margin:0 0 10px;font-size:15px;">Podaci o kupcu</h2>
