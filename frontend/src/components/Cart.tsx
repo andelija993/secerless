@@ -22,6 +22,7 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
   const [placed, setPlaced] = useState(false);
   const [website, setWebsite] = useState('');
   const openedAt = useRef(Date.now());
+  const confirmationRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     getProducts().then((list) => {
@@ -38,9 +39,24 @@ export default function Cart({ lang }: { lang: 'en' | 'sr' }) {
     return onCartChange(() => setCart(getCart()));
   }, []);
 
+  useEffect(() => {
+    if (!placed || !confirmationRef.current) return;
+    confirmationRef.current.focus({ preventScroll: true });
+    confirmationRef.current.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'center',
+    });
+  }, [placed]);
+
   if (placed) {
     return (
-      <div className="text-center py-16 flex flex-col items-center gap-4">
+      <div
+        ref={confirmationRef}
+        tabIndex={-1}
+        role="status"
+        aria-live="polite"
+        className="text-center py-16 flex flex-col items-center gap-4 scroll-mt-24"
+      >
         <span className="text-5xl">🌴</span>
         <h2 className="text-2xl font-bold">{t('cart.thanksTitle')}</h2>
         <p className="opacity-70 max-w-md">{t('cart.thanksText')}</p>

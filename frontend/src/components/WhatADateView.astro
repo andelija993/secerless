@@ -136,6 +136,7 @@ const txt = isSr
   if (carousel && image && caption && slides.length > 1) {
     let active = 0;
     let transitionTimer = 0;
+    let transitionRequest = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     const showSlide = (index: number) => {
@@ -149,14 +150,24 @@ const txt = isSr
         dot.classList.toggle('bg-primary', selected);
         dot.classList.toggle('bg-base-content/30', !selected);
       });
-      image.classList.add('opacity-0');
+      const request = ++transitionRequest;
       window.clearTimeout(transitionTimer);
-      transitionTimer = window.setTimeout(() => {
-        image.src = slide.dataset.slideImage ?? '';
-        image.alt = slide.dataset.slideAlt ?? '';
-        caption.textContent = slide.dataset.slideCaption ?? '';
-        image.classList.remove('opacity-0');
-      }, reducedMotion ? 0 : 180);
+      const nextImage = new Image();
+      const imageUrl = slide.dataset.slideImage ?? '';
+      nextImage.src = imageUrl;
+      nextImage.decode().then(() => {
+        if (request !== transitionRequest) return;
+        image.classList.add('opacity-0');
+        transitionTimer = window.setTimeout(() => {
+          if (request !== transitionRequest) return;
+          image.src = imageUrl;
+          image.alt = slide.dataset.slideAlt ?? '';
+          caption.textContent = slide.dataset.slideCaption ?? '';
+          image.classList.remove('opacity-0');
+        }, reducedMotion ? 0 : 180);
+      }).catch((error: unknown) => {
+        if (request === transitionRequest) console.error('Failed to load What a Date slideshow image', error);
+      });
     };
 
     dots.forEach((dot) => {
